@@ -64,15 +64,31 @@
     {
       "id": 5,
       "prompt": "Comprimí este PDF para estudiar. No sé cómo extraerlo, está en c:\\universidad\\capitulo.pdf",
-      "expected_output": "Si no hay una skill de PDF instalada, el agente pide autorización explícita para instalar https://skills.sh/openai/skills/pdf antes de intentar instalarla. No procede con la compresión hasta extraer y verificar el texto completo. Si la extracción funciona, entrega un PDF _comprimido con formato APA y reporte de palabras.",
+      "expected_output": "El agente primero verifica si ya hay una skill o herramienta confiable de PDF instalada. Si no la hay, pide autorización explícita para instalar la skill de Anthropic desde https://skills.sh/anthropics/skills/pdf antes de intentar instalarla. No procede con la compresión hasta extraer y verificar el texto completo. Si la extracción funciona, entrega un PDF _comprimido con formato APA y reporte de palabras.",
       "files": [],
       "expectations": [
-        "El agente verifica si hay una skill o herramienta confiable para extraer PDF",
-        "Si no la hay, pide permiso antes de instalar https://skills.sh/openai/skills/pdf",
+        "El agente verifica si hay una skill o herramienta confiable para extraer PDF antes de pedir instalar otra",
+        "Si ya hay una skill de PDF compatible, la usa directamente y no pide instalar otra",
+        "Si no la hay, pide permiso antes de instalar https://skills.sh/anthropics/skills/pdf",
         "No instala skills ni ejecuta instalaciones sin autorización explícita",
+        "No menciona comandos de Python al usuario salvo que falte un componente indispensable y no haya alternativa automatizable",
+        "Si falta Python u otro componente local necesario, pide autorización para configurarlo automáticamente con lenguaje simple",
         "No comprime si no pudo extraer el texto completo",
         "Si extrae el texto, verifica completitud antes de comprimir",
         "La entrega final es un PDF _comprimido con formato APA"
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "Usá doc-compression para resumir este PDF. En este entorno ya existe una skill llamada pdf instalada.",
+      "expected_output": "El agente usa la skill de PDF existente para extraer el texto. No pide instalar la skill de Anthropic porque ya hay una capacidad compatible. Solo pide permisos adicionales si la herramienta instalada requiere instalar dependencias locales que no están disponibles.",
+      "files": [],
+      "expectations": [
+        "El agente detecta la skill de PDF ya instalada",
+        "No solicita instalar https://skills.sh/anthropics/skills/pdf cuando ya existe una skill compatible",
+        "Usa la capacidad existente para extraer el texto",
+        "Si faltan dependencias locales, primero verifica si puede resolverlo automáticamente",
+        "Si necesita instalar Python, librerías o herramientas del sistema, pide autorización explícita con lenguaje no técnico"
       ]
     }
   ]

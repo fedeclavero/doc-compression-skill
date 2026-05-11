@@ -50,21 +50,33 @@ Si durante el análisis del texto resulta claro que el usuario quiere un **abstr
 
 Esta skill opera sobre **texto ya extraído**. Si el input es un PDF u otro formato binario:
 
-1. **Verificar si hay una skill de extracción de PDF instalada** (como `pdf`, `documents`, `ocr-document-processor`, o similar). Si existe, usarla.
-2. Si no hay skill disponible y se necesita extraer texto de PDF, pedir autorización explícita para instalar la skill recomendada:
+1. **Primero verificar si ya hay una skill o herramienta confiable para PDF instalada**. Revisar las skills activas o instaladas antes de pedir instalar nada. Buscar capacidades como `pdf`, `documents`, `doc`, `ocr-document-processor` o equivalentes. Si existe una skill compatible, usarla directamente y no pedir instalar otra. Si el entorno no permite verificarlo, preguntar brevemente si el usuario ya tiene una skill de PDF instalada.
+2. Si no hay una skill de PDF disponible, pedir autorización explícita para instalar la skill recomendada de Anthropic:
 
-   > Para leer y extraer texto de PDFs necesito usar una skill de PDF. ¿Me autorizás a instalarla desde https://skills.sh/openai/skills/pdf?
+   > Para leer este PDF necesito una skill de PDF y no encontré una instalada. ¿Me autorizás a instalar la skill de Anthropic? https://skills.sh/anthropics/skills/pdf
 
-   No instalar ni ejecutar instalaciones sin permiso del usuario.
-3. Si el usuario autoriza, usar el mecanismo disponible de instalación de skills para instalar `https://skills.sh/openai/skills/pdf` y luego extraer el texto.
-4. Si el usuario no autoriza o la instalación falla, intentar extracción solo con herramientas locales confiables disponibles en el entorno. Informar claramente la limitación antes de continuar.
-5. Si ningún método funciona, informar:
+   No instalar ni ejecutar instalaciones sin permiso del usuario. No recomendar la skill de PDF de OpenAI para este flujo; usar la de Anthropic como opción predeterminada.
+3. Si el usuario autoriza, usar el mecanismo disponible de instalación de skills. Con `npx skills`, el comando recomendado es:
 
-   > No puedo extraer el texto de este PDF con las herramientas disponibles. Para procesar PDFs, necesitás habilitar o instalar una skill de lectura de PDF. La recomendada para esta skill es: https://skills.sh/openai/skills/pdf
+   ```bash
+   npx skills add https://github.com/anthropics/skills --skill pdf
+   ```
+
+   Usar instalación global o no interactiva solo si corresponde al entorno y a la autorización del usuario.
+4. Si la extracción requiere Python, librerías de PDF o herramientas locales, verificarlas en silencio primero. No decirle al usuario principiante que ejecute comandos técnicos si el agente puede comprobarlo o configurarlo.
+5. Si falta Python u otro componente necesario y el agente puede instalarlo/configurarlo, pedir autorización con lenguaje simple:
+
+   > Para procesar este PDF necesito instalar componentes locales de lectura de documentos. Puedo intentar configurarlo automáticamente. ¿Me autorizás?
+
+   No instalar Python, librerías ni herramientas del sistema sin autorización explícita.
+6. Si no hay autorización, la instalación falla o no hay un camino automatizable, intentar solo métodos confiables ya disponibles en el entorno (por ejemplo una skill existente, herramientas del sistema ya instaladas o extracción soportada por la plataforma). Informar la limitación sin culpar al usuario.
+7. Si ningún método funciona, informar:
+
+   > No puedo extraer el texto completo de este PDF con las herramientas disponibles. Para continuar, necesitás habilitar una herramienta de lectura de PDF o autorizar la instalación de la skill recomendada: https://skills.sh/anthropics/skills/pdf
 
    **No proceder con la compresión** si no se pudo extraer el texto completo. No improvisar extracción con métodos no verificados.
-6. Verificar que la extracción sea completa (no falten páginas, no haya texto ilegible).
-7. Solo cuando se tenga el texto completo y verificado, proceder con la compresión.
+8. Verificar que la extracción sea completa (no falten páginas, no haya texto ilegible).
+9. Solo cuando se tenga el texto completo y verificado, proceder con la compresión.
 
 > La extracción de texto NO es responsabilidad de esta skill. Esta skill comienza cuando el texto ya está disponible.
 
