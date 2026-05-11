@@ -13,7 +13,7 @@
 
 - Conservar la línea argumental completa — cada paso lógico importa.
 - Conservar las posiciones de los autores citados.
-- Se pueden comprimir las citas secundarias (de autores que el autor del texto cita), pero nunca eliminarlas del todo.
+- Conservar citas textuales verbatim. Se puede comprimir la prosa introductoria o explicativa alrededor de citas secundarias, pero no alterar el texto citado entre comillas.
 - Preservar la voz y el registro del autor.
 
 ### Divulgación científica (textos accesibles, psicología popular)

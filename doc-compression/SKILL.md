@@ -2,16 +2,14 @@
 name: doc-compression
 description: >
   Compresión textual que reduce la longitud de cualquier texto eliminando redundancias,
-  transiciones decorativas y repeticiones, preservando intactos la estructura, la terminología,
-  las definiciones, las citas textuales, los datos factuales y la secuencia argumentativa del
-  autor. Especializada en textos académicos, pero funciona con cualquier tipo de texto:
-  papers, capítulos de libros, ensayos, apuntes universitarios, artículos, informes, documentos
-  técnicos, manuales, o cualquier prosa extensa. NO reescribe ni parafrasea: elimina lo sobrante.
-  Usar siempre que el usuario pida comprimir, condensar, acortar o reducir un texto de cualquier
-  tipo. También activar con "hacé más corto este texto", "resumí esto sin perder contenido",
-  "comprimí este PDF", "acortá este documento", o cualquier variante que implique reducción
-  textual preservando fidelidad. Incluso si el usuario no dice "comprimir" explícitamente pero
-  quiere un texto más corto sin perder información, esta skill aplica.
+  repeticiones y prosa decorativa, preservando estructura, terminología, definiciones, citas,
+  datos factuales y secuencia argumentativa. Especializada en textos académicos, pero útil para
+  papers, capítulos, ensayos, apuntes, artículos, informes, manuales y prosa extensa. NO reescribe
+  ni parafrasea: elimina lo sobrante. Usar cuando el usuario pida comprimir, condensar, acortar,
+  reducir o resumir un texto, salvo que pida explícitamente una síntesis interpretativa, abstract
+  o reescritura con palabras propias. Activar con "hacé más corto este texto", "resumí esto sin
+  perder contenido", "comprimí este PDF", "acortá este documento", "haceme un resumen de este
+  archivo" o variantes similares. Entrega predeterminada: PDF estilizado con formato APA.
 ---
 
 # Doc Compression — Compresión Textual
@@ -24,9 +22,17 @@ El resultado se lee como si el mismo autor hubiera escrito una versión más com
 
 **¿Qué NO hace?** No hace resúmenes con palabras propias, no reescribe, no parafrasea, no reorganiza. Si necesitás un abstract o una síntesis interpretativa, esta skill no es la indicada.
 
+## Aviso inicial obligatorio
+
+Al comenzar cada tarea, informar al usuario de forma breve:
+
+> Voy a tratar "resumen" como compresión textual: voy a reducir el texto eliminando redundancias, sin reescribirlo con palabras propias. La entrega predeterminada será un PDF estilizado con formato APA, diferenciando títulos, subtítulos y cuerpo. Si preferís otro formato, estilo o nivel de compresión, decímelo y lo adapto.
+
+No esperar confirmación si el usuario no pidió cambiar nada. Continuar con el flujo normal.
+
 ## Aclaración sobre el trigger "resumí"
 
-Cuando un usuario dice "resumí", "sintetizá" o "hacé más corto", esta skill lo interpreta como una solicitud de **compresión textual**: eliminar redundancias y prosa decorativa preservando las palabras del autor. Esto es lo que la mayoría de los usuarios quiere cuando dice "resumí" — que quede más corto sin perder lo importante.
+Cuando un usuario dice "resumí", "sintetizá" o "hacé más corto", esta skill lo interpreta por defecto como una solicitud de **compresión textual**: eliminar redundancias y prosa decorativa preservando las palabras del autor. También debe activarse si el usuario invoca manualmente la skill.
 
 Si durante el análisis del texto resulta claro que el usuario quiere un **abstract**, una **síntesis ejecutiva** o una **reescritura con palabras propias** (no compresión), informarle: "Lo que puedo hacer es comprimir el texto eliminando lo sobrante, pero sin reescribirlo. Si necesitás un resumen con tus propias palabras o una síntesis, eso requiere otro enfoque." Dejar que el usuario decida.
 
@@ -44,19 +50,21 @@ Si durante el análisis del texto resulta claro que el usuario quiere un **abstr
 
 Esta skill opera sobre **texto ya extraído**. Si el input es un PDF u otro formato binario:
 
-1. **Verificar si hay una skill de extracción de PDF instalada** (como `pdf`, `ocr-document-processor`, o similar). Si existe, usarla.
-2. Si no hay skill disponible, intentar con las herramientas de bash/sistema disponibles en el entorno actual.
-3. Si ningún método funciona, informar al usuario con este mensaje:
+1. **Verificar si hay una skill de extracción de PDF instalada** (como `pdf`, `documents`, `ocr-document-processor`, o similar). Si existe, usarla.
+2. Si no hay skill disponible y se necesita extraer texto de PDF, pedir autorización explícita para instalar la skill recomendada:
 
-   > No puedo extraer el texto de este PDF con las herramientas disponibles.
-   > Para procesar PDFs, podés instalar la skill de lectura de PDF ejecutando:
-   > `/install https://skills.sh/anthropics/skills/pdf`
-   > Una vez instalada, volvé a pedirme la compresión y voy a poder leer el archivo.
+   > Para leer y extraer texto de PDFs necesito usar una skill de PDF. ¿Me autorizás a instalarla desde https://skills.sh/openai/skills/pdf?
 
-   **No proceder con la compresión** si no se pudo extraer el texto. No improvisar extracción con métodos no verificados.
+   No instalar ni ejecutar instalaciones sin permiso del usuario.
+3. Si el usuario autoriza, usar el mecanismo disponible de instalación de skills para instalar `https://skills.sh/openai/skills/pdf` y luego extraer el texto.
+4. Si el usuario no autoriza o la instalación falla, intentar extracción solo con herramientas locales confiables disponibles en el entorno. Informar claramente la limitación antes de continuar.
+5. Si ningún método funciona, informar:
 
-4. Verificar que la extracción sea completa (no falten páginas, no haya texto ilegible).
-5. Solo cuando se tenga el texto completo y verificado, proceder con la compresión.
+   > No puedo extraer el texto de este PDF con las herramientas disponibles. Para procesar PDFs, necesitás habilitar o instalar una skill de lectura de PDF. La recomendada para esta skill es: https://skills.sh/openai/skills/pdf
+
+   **No proceder con la compresión** si no se pudo extraer el texto completo. No improvisar extracción con métodos no verificados.
+6. Verificar que la extracción sea completa (no falten páginas, no haya texto ilegible).
+7. Solo cuando se tenga el texto completo y verificado, proceder con la compresión.
 
 > La extracción de texto NO es responsabilidad de esta skill. Esta skill comienza cuando el texto ya está disponible.
 
@@ -74,6 +82,8 @@ Registrar internamente:
 - Tipo de texto (ver clasificación abajo)
 - Estructura: ¿tiene capítulos, secciones, subsecciones? ¿Es lineal o modular?
 - Densidad: ¿cada párrafo introduce conceptos nuevos, o hay mucha reiteración?
+
+Si el texto está en un archivo de texto, usar `scripts/word_count.py` para el conteo inicial cuando esté disponible. Si el texto está solo en chat, contar con el método más fiable disponible y registrar el criterio usado.
 
 **Clasificación de tipos de texto:**
 
@@ -179,9 +189,11 @@ Si alguna respuesta es NO → corregir antes de continuar.
 
 ### Paso 6 — Entregar el resultado
 
-Escribir el texto comprimido en un archivo nuevo. **Nunca sobrescribir el original sin confirmación.**
+Entregar por defecto un **PDF estilizado con formato APA**. Leer `references/apa-pdf.md` antes de generar el archivo final. **Nunca sobrescribir el original sin confirmación.**
 
-**Nombre del archivo de salida:** usar el nombre original del archivo con el sufijo `_comprimido`. Ejemplo: `capitulo3.md` → `capitulo3_comprimido.md`. Si el usuario especifica otro nombre, usar el que pidió.
+**Nombre del archivo de salida:** usar el nombre original del archivo con el sufijo `_comprimido` y extensión `.pdf`. Ejemplo: `capitulo3.md` → `capitulo3_comprimido.pdf`. Si el usuario especifica otro nombre o formato, usar el que pidió. Si el texto no proviene de un archivo, usar `texto_comprimido.pdf` salvo que el usuario indique otro nombre.
+
+Si la generación de PDF requiere un archivo intermedio (Markdown, HTML, DOCX o similar), crearlo con el mismo nombre base y no presentarlo como entrega principal salvo que el usuario pida una versión editable.
 
 Al entregar, informar al usuario:
 ```
@@ -189,7 +201,9 @@ Compresión completada:
 - Original: [X] palabras
 - Comprimido: [Y] palabras
 - Ratio: [Z]% (se conservó el Z% del texto)
-- Secciones preservadas: [todas / listar las que se fusionaron si aplica]
+- Entrega: [ruta/nombre del PDF]
+- Formato: PDF con estilo APA [o el formato pedido por el usuario]
+- Secciones preservadas: [todas / listar cualquier cambio estructural autorizado por el usuario]
 ```
 
 ---
@@ -199,7 +213,7 @@ Compresión completada:
 > [!IMPORTANT]
 > **Cuando hay múltiples archivos para comprimir:**
 > 1. Comprimir SOLO EL PRIMERO
-> 2. Mostrar el resultado al usuario con el reporte de compresión
+> 2. Entregar el PDF del primer archivo con el reporte de compresión
 > 3. Esperar confirmación explícita del usuario
 > 4. Solo después de la confirmación, proceder con el resto
 >

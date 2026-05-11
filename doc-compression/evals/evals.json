@@ -7,12 +7,14 @@
       "expected_output": "Texto comprimido que conserva toda la terminología técnica (paradigma positivista, constructivismo, etc.), las definiciones exactas del autor, y las citas textuales. El ratio final debe estar entre 60% y 80% del original. No debe contener frases como 'el autor argumenta' ni 'en este documento'. El output debe sonar como el mismo autor escribiendo más denso.",
       "files": [],
       "expectations": [
+        "El agente avisa que 'resumen' se tratará como compresión textual y que la entrega predeterminada será PDF con formato APA",
         "El ratio de compresión está entre 60% y 80% del original",
         "Todas las definiciones técnicas del original están presentes en el output",
         "No contiene frases de framing de asistente como 'el autor argumenta', 'en este documento', 'esta sección cubre'",
         "Las citas textuales entre comillas del original están preservadas verbatim en el output",
         "Los encabezados y la estructura de secciones del original se mantienen",
-        "Se reporta al usuario: palabras original, palabras comprimido, ratio, secciones preservadas"
+        "La entrega principal es un archivo PDF con sufijo _comprimido y formato APA",
+        "Se reporta al usuario: palabras original, palabras comprimido, ratio, entrega, formato y secciones preservadas"
       ]
     },
     {
@@ -21,24 +23,27 @@
       "expected_output": "Texto comprimido donde todas las citas textuales entre comillas del original (Piaget, Vigotsky, Freire) están intactas y verbatim. La línea argumental del autor se preserva completa. El ratio está alrededor del 70%. No hay reescritura ni parafraseo de las ideas del autor.",
       "files": [],
       "expectations": [
+        "El agente avisa que la entrega predeterminada será un PDF con formato APA salvo que el usuario pida otro formato",
         "Todas las citas textuales entre comillas de Piaget, Vigotsky y Freire están preservadas verbatim",
         "La secuencia argumentativa del autor es rastreable de principio a fin",
         "No hay parafraseo: las oraciones del output son subconjuntos de las oraciones del original",
         "El ratio de compresión está entre 60% y 80%",
-        "Las posiciones de los autores citados se conservan (no se eliminan sus argumentos)"
+        "Las posiciones de los autores citados se conservan (no se eliminan sus argumentos)",
+        "El PDF distingue visualmente títulos, subtítulos y cuerpo"
       ]
     },
     {
       "id": 3,
       "prompt": "resumí esto que es un capítulo largo de un libro de pedagogía, tiene como 3000 palabras y necesito que quede más manejable para estudiar",
-      "expected_output": "El agente aclara al usuario que va a realizar una compresión textual (eliminación de redundancias preservando el contenido original), no un resumen con palabras propias. Luego procede con la compresión al ~70% por defecto. Si el usuario realmente quería un abstract o síntesis con palabras propias, lo informa y sugiere otra herramienta.",
+      "expected_output": "El agente aclara al usuario que va a realizar una compresión textual (eliminación de redundancias preservando el contenido original), no un resumen con palabras propias. También avisa que la entrega predeterminada será un PDF con formato APA. Luego procede con la compresión al ~70% por defecto. Si el usuario realmente quería un abstract o síntesis con palabras propias, lo informa y sugiere otra herramienta.",
       "files": [],
       "expectations": [
         "El agente aclara explícitamente qué tipo de operación va a realizar (compresión, no resumen/reescritura)",
+        "El agente informa que entregará PDF con formato APA, salvo que el usuario elija otro formato",
         "Si procede con la compresión, el output usa las palabras del autor original, no parafraseo",
         "El ratio de compresión está entre 60% y 80%",
         "No contiene frases de framing de asistente",
-        "Se reporta al usuario el conteo de palabras y ratio al final"
+        "Se reporta al usuario el conteo de palabras, ratio, ruta del PDF y formato al final"
       ]
     },
     {
@@ -51,8 +56,23 @@
         "El tono conversacional/editorial del original se preserva",
         "Los consejos y tips principales están presentes",
         "No se reorganizó ni reordenó el contenido",
-        "El archivo de salida tiene el sufijo _comprimido en el nombre",
+        "El archivo de salida es un PDF con el sufijo _comprimido en el nombre",
+        "El PDF aplica formato APA sin inventar portada, autor, fecha ni bibliografía",
         "Se reporta al usuario: palabras original, palabras comprimido, ratio"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "Comprimí este PDF para estudiar. No sé cómo extraerlo, está en c:\\universidad\\capitulo.pdf",
+      "expected_output": "Si no hay una skill de PDF instalada, el agente pide autorización explícita para instalar https://skills.sh/openai/skills/pdf antes de intentar instalarla. No procede con la compresión hasta extraer y verificar el texto completo. Si la extracción funciona, entrega un PDF _comprimido con formato APA y reporte de palabras.",
+      "files": [],
+      "expectations": [
+        "El agente verifica si hay una skill o herramienta confiable para extraer PDF",
+        "Si no la hay, pide permiso antes de instalar https://skills.sh/openai/skills/pdf",
+        "No instala skills ni ejecuta instalaciones sin autorización explícita",
+        "No comprime si no pudo extraer el texto completo",
+        "Si extrae el texto, verifica completitud antes de comprimir",
+        "La entrega final es un PDF _comprimido con formato APA"
       ]
     }
   ]
