@@ -1,0 +1,59 @@
+{
+  "skill_name": "doc-compression",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Tengo este texto de un manual de psicología educacional, son unas 700 palabras sobre paradigmas epistemológicos. Comprimilo al 70%. El archivo está en c:\\docs\\paradigmas.txt",
+      "expected_output": "Texto comprimido que conserva toda la terminología técnica (paradigma positivista, constructivismo, etc.), las definiciones exactas del autor, y las citas textuales. El ratio final debe estar entre 60% y 80% del original. No debe contener frases como 'el autor argumenta' ni 'en este documento'. El output debe sonar como el mismo autor escribiendo más denso.",
+      "files": [],
+      "expectations": [
+        "El ratio de compresión está entre 60% y 80% del original",
+        "Todas las definiciones técnicas del original están presentes en el output",
+        "No contiene frases de framing de asistente como 'el autor argumenta', 'en este documento', 'esta sección cubre'",
+        "Las citas textuales entre comillas del original están preservadas verbatim en el output",
+        "Los encabezados y la estructura de secciones del original se mantienen",
+        "Se reporta al usuario: palabras original, palabras comprimido, ratio, secciones preservadas"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Comprimí este ensayo de epistemología que tiene varias citas de Piaget, Vigotsky y Freire. Quiero que quede más corto pero sin perder ninguna cita textual. Está en c:\\universidad\\ensayo_epistemo.md",
+      "expected_output": "Texto comprimido donde todas las citas textuales entre comillas del original (Piaget, Vigotsky, Freire) están intactas y verbatim. La línea argumental del autor se preserva completa. El ratio está alrededor del 70%. No hay reescritura ni parafraseo de las ideas del autor.",
+      "files": [],
+      "expectations": [
+        "Todas las citas textuales entre comillas de Piaget, Vigotsky y Freire están preservadas verbatim",
+        "La secuencia argumentativa del autor es rastreable de principio a fin",
+        "No hay parafraseo: las oraciones del output son subconjuntos de las oraciones del original",
+        "El ratio de compresión está entre 60% y 80%",
+        "Las posiciones de los autores citados se conservan (no se eliminan sus argumentos)"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "resumí esto que es un capítulo largo de un libro de pedagogía, tiene como 3000 palabras y necesito que quede más manejable para estudiar",
+      "expected_output": "El agente aclara al usuario que va a realizar una compresión textual (eliminación de redundancias preservando el contenido original), no un resumen con palabras propias. Luego procede con la compresión al ~70% por defecto. Si el usuario realmente quería un abstract o síntesis con palabras propias, lo informa y sugiere otra herramienta.",
+      "files": [],
+      "expectations": [
+        "El agente aclara explícitamente qué tipo de operación va a realizar (compresión, no resumen/reescritura)",
+        "Si procede con la compresión, el output usa las palabras del autor original, no parafraseo",
+        "El ratio de compresión está entre 60% y 80%",
+        "No contiene frases de framing de asistente",
+        "Se reporta al usuario el conteo de palabras y ratio al final"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Tengo un artículo de blog sobre productividad personal, son como 1200 palabras y quiero que quede más corto para republicarlo. Está en c:\\blog\\productividad.md",
+      "expected_output": "Texto comprimido al ~70% que mantiene los consejos principales, la estructura del artículo y el tono conversacional del autor. No se reescribe ni se reorganiza. Los datos y ejemplos clave se preservan.",
+      "files": [],
+      "expectations": [
+        "El ratio de compresión está entre 60% y 80%",
+        "El tono conversacional/editorial del original se preserva",
+        "Los consejos y tips principales están presentes",
+        "No se reorganizó ni reordenó el contenido",
+        "El archivo de salida tiene el sufijo _comprimido en el nombre",
+        "Se reporta al usuario: palabras original, palabras comprimido, ratio"
+      ]
+    }
+  ]
+}

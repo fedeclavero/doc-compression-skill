@@ -1,18 +1,34 @@
 ---
 name: doc-compression
 description: >
-  Compresión textual especializada para textos académicos, papers, capítulos de libros,
-  ensayos y documentos universitarios. Reduce la longitud del texto eliminando redundancias,
-  transiciones decorativas y repeticiones, preservando intactos la estructura, la terminología
-  técnica, las definiciones, las citas textuales, los datos factuales y la secuencia
-  argumentativa del autor. NO reescribe ni parafrasea: elimina lo sobrante. Usar siempre que
-  el usuario pida comprimir, condensar, acortar o reducir un texto académico, un paper, un
-  capítulo de libro, apuntes universitarios, o cualquier documento educativo extenso.
-  También activar con "hacé más corto este texto", "resumí esto sin perder contenido",
-  "comprimí este PDF", o cualquier variante que implique reducción textual preservando fidelidad.
+  Compresión textual que reduce la longitud de cualquier texto eliminando redundancias,
+  transiciones decorativas y repeticiones, preservando intactos la estructura, la terminología,
+  las definiciones, las citas textuales, los datos factuales y la secuencia argumentativa del
+  autor. Especializada en textos académicos, pero funciona con cualquier tipo de texto:
+  papers, capítulos de libros, ensayos, apuntes universitarios, artículos, informes, documentos
+  técnicos, manuales, o cualquier prosa extensa. NO reescribe ni parafrasea: elimina lo sobrante.
+  Usar siempre que el usuario pida comprimir, condensar, acortar o reducir un texto de cualquier
+  tipo. También activar con "hacé más corto este texto", "resumí esto sin perder contenido",
+  "comprimí este PDF", "acortá este documento", o cualquier variante que implique reducción
+  textual preservando fidelidad. Incluso si el usuario no dice "comprimir" explícitamente pero
+  quiere un texto más corto sin perder información, esta skill aplica.
 ---
 
-# Doc Compression — Compresión Textual Académica
+# Doc Compression — Compresión Textual
+
+## ¿Qué hace esta skill?
+
+En pocas palabras: toma un texto largo y lo hace más corto **sin reescribirlo**. Elimina lo que sobra (frases repetidas, adornos, transiciones que no aportan) y deja intacto todo lo importante: las ideas, las definiciones, las citas, los datos.
+
+El resultado se lee como si el mismo autor hubiera escrito una versión más compacta.
+
+**¿Qué NO hace?** No hace resúmenes con palabras propias, no reescribe, no parafrasea, no reorganiza. Si necesitás un abstract o una síntesis interpretativa, esta skill no es la indicada.
+
+## Aclaración sobre el trigger "resumí"
+
+Cuando un usuario dice "resumí", "sintetizá" o "hacé más corto", esta skill lo interpreta como una solicitud de **compresión textual**: eliminar redundancias y prosa decorativa preservando las palabras del autor. Esto es lo que la mayoría de los usuarios quiere cuando dice "resumí" — que quede más corto sin perder lo importante.
+
+Si durante el análisis del texto resulta claro que el usuario quiere un **abstract**, una **síntesis ejecutiva** o una **reescritura con palabras propias** (no compresión), informarle: "Lo que puedo hacer es comprimir el texto eliminando lo sobrante, pero sin reescribirlo. Si necesitás un resumen con tus propias palabras o una síntesis, eso requiere otro enfoque." Dejar que el usuario decida.
 
 ## Principio central
 
@@ -28,9 +44,19 @@ description: >
 
 Esta skill opera sobre **texto ya extraído**. Si el input es un PDF u otro formato binario:
 
-1. Usar las herramientas disponibles (otras skills, pdfplumber, pypdf, o cualquier método que el agente considere apropiado) para extraer el texto completo.
-2. Verificar que la extracción sea completa (no falten páginas, no haya texto ilegible).
-3. Solo cuando se tenga el texto completo y verificado, proceder con la compresión.
+1. **Verificar si hay una skill de extracción de PDF instalada** (como `pdf`, `ocr-document-processor`, o similar). Si existe, usarla.
+2. Si no hay skill disponible, intentar con las herramientas de bash/sistema disponibles en el entorno actual.
+3. Si ningún método funciona, informar al usuario con este mensaje:
+
+   > No puedo extraer el texto de este PDF con las herramientas disponibles.
+   > Para procesar PDFs, podés instalar la skill de lectura de PDF ejecutando:
+   > `/install https://skills.sh/anthropics/skills/pdf`
+   > Una vez instalada, volvé a pedirme la compresión y voy a poder leer el archivo.
+
+   **No proceder con la compresión** si no se pudo extraer el texto. No improvisar extracción con métodos no verificados.
+
+4. Verificar que la extracción sea completa (no falten páginas, no haya texto ilegible).
+5. Solo cuando se tenga el texto completo y verificado, proceder con la compresión.
 
 > La extracción de texto NO es responsabilidad de esta skill. Esta skill comienza cuando el texto ya está disponible.
 
@@ -45,9 +71,23 @@ Leer TODO el texto antes de comprimir una sola palabra. Nunca empezar a comprimi
 Registrar internamente:
 - Cantidad total de palabras del original (contar con precisión)
 - Idioma del texto
-- Tipo de texto: `académico-técnico`, `académico-ensayístico`, `divulgación-científica`, o `mixto`
+- Tipo de texto (ver clasificación abajo)
 - Estructura: ¿tiene capítulos, secciones, subsecciones? ¿Es lineal o modular?
 - Densidad: ¿cada párrafo introduce conceptos nuevos, o hay mucha reiteración?
+
+**Clasificación de tipos de texto:**
+
+| Tipo | Ejemplos | Foco de la compresión |
+|---|---|---|
+| `académico-técnico` | Manuales, taxonomías, teorías formales | Preservar definiciones y clasificaciones |
+| `académico-ensayístico` | Filosofía, epistemología, argumentación | Preservar línea argumental completa |
+| `divulgación-científica` | Textos accesibles, psicología popular | Preservar conceptos + un ejemplo por concepto |
+| `técnico-profesional` | Informes, manuales de software, documentación | Preservar instrucciones, specs, datos |
+| `periodístico-editorial` | Artículos de opinión, columnas, crónicas | Preservar tesis del autor y evidencia citada |
+| `narrativo-expositivo` | Ensayos literarios, memorias, relatos con contenido informativo | Preservar voz autoral y estructura narrativa |
+| `mixto` | Textos que combinan varios tipos | Aplicar la estrategia de cada sección según corresponda |
+
+Si el tipo de texto es académico (los primeros tres), leer `references/text-types.md` para las reglas específicas antes de continuar.
 
 ### Paso 2 — Calcular el objetivo de compresión
 
@@ -87,6 +127,10 @@ Antes de eliminar nada, identificar en cada sección:
 > El texto comprimido debe usar las mismas palabras, frases y terminología del autor.
 > Solo se permite reformular una oración si al eliminar palabras queda gramaticalmente incorrecta.
 
+Si el texto tiene más de 8000 palabras, leer `references/large-docs.md` antes de comenzar este paso.
+
+Si el texto tiene reglas de formato específicas (Markdown, texto plano, papers académicos), leer `references/formats.md` antes de comenzar este paso.
+
 **Orden de eliminación** — seguir este orden y DETENERSE cuando se alcance el ratio objetivo:
 
 1. **Repeticiones exactas**: la misma oración o frase aparece dos veces → eliminar la segunda
@@ -113,6 +157,15 @@ Antes de eliminar nada, identificar en cada sección:
 3. **Verificar que esté en rango**: si el objetivo era 70%, aceptar resultados entre 60% y 80%
 4. **Si está por debajo del rango** (comprimiste demasiado): volver al paso 4 y restaurar contenido eliminado, empezando por los últimos items de la lista de prioridades
 5. **Si está por encima del rango** (comprimiste poco): volver al paso 4 y continuar eliminando siguiendo la lista de prioridades
+6. **Si el ratio es inalcanzable**: si después de agotar todos los pasos de eliminación el ratio sigue siendo superior al objetivo, informar al usuario con un mensaje claro:
+   ```
+   No fue posible alcanzar el ratio solicitado ([X]%).
+   Ratio alcanzado: [Y]%
+   Razón: el texto tiene una proporción alta de contenido estructuralmente
+   protegido (citas textuales, definiciones, datos factuales) que no puede
+   eliminarse sin perder fidelidad.
+   ```
+   No inventar contenido ni violar las reglas de preservación para llegar al número. El usuario decide si acepta el ratio alcanzado o si quiere relajar las reglas de preservación.
 
 **Verificación de fidelidad:**
 - ¿Se conservaron todos los títulos y subtítulos del original?
@@ -128,12 +181,14 @@ Si alguna respuesta es NO → corregir antes de continuar.
 
 Escribir el texto comprimido en un archivo nuevo. **Nunca sobrescribir el original sin confirmación.**
 
+**Nombre del archivo de salida:** usar el nombre original del archivo con el sufijo `_comprimido`. Ejemplo: `capitulo3.md` → `capitulo3_comprimido.md`. Si el usuario especifica otro nombre, usar el que pidió.
+
 Al entregar, informar al usuario:
 ```
 Compresión completada:
 - Original: [X] palabras
 - Comprimido: [Y] palabras
-- Ratio: [Z]%
+- Ratio: [Z]% (se conservó el Z% del texto)
 - Secciones preservadas: [todas / listar las que se fusionaron si aplica]
 ```
 
@@ -149,6 +204,15 @@ Compresión completada:
 > 4. Solo después de la confirmación, proceder con el resto
 >
 > NUNCA procesar todos los archivos de una vez sin verificar el primero.
+
+**Si el usuario rechaza el resultado del primer archivo:**
+
+1. Preguntar qué quiere ajustar: ¿un ratio diferente? ¿Algo específico que se eliminó y no debía eliminarse?
+2. Corregir solo ese archivo según el feedback.
+3. Mostrar el resultado corregido al usuario.
+4. Solo después de una confirmación positiva, continuar con el resto del batch aplicando los mismos ajustes.
+
+No asumir que un rechazo invalida la skill entera. A menudo el usuario solo necesita un ajuste menor (más conservador, preservar algo específico) que se aplica al batch completo.
 
 ---
 
@@ -182,72 +246,12 @@ Estos elementos son **intocables**. No se eliminan bajo ningún ratio de compres
 
 ---
 
-## Reglas por tipo de texto académico
-
-### Académico-técnico (manuales, taxonomías, teorías formales)
-- Conservar **todas** las definiciones, sin excepción
-- Conservar las taxonomías y clasificaciones completas
-- Reducir los ejemplos ilustrativos a uno por concepto (el más claro)
-- Mantener la estructura de capítulos/secciones intacta
-
-### Académico-ensayístico (epistemología, filosofía, argumentación)
-- Conservar la línea argumental completa — cada paso lógico importa
-- Conservar las posiciones de los autores citados
-- Se pueden comprimir las citas secundarias (de autores que el autor del texto cita), pero nunca eliminarlas del todo
-- Preservar la voz y el registro del autor
-
-### Divulgación científica (textos accesibles, psicología popular)
-- Conservar los conceptos clave y al menos un ejemplo por concepto
-- Eliminar anécdotas redundantes (cuando ya hay una que ilustra el punto)
-- Conservar las analogías que hacen comprensible un concepto técnico
-
-### Mixto
-- Identificar qué partes son técnicas y cuáles divulgativas
-- Aplicar la estrategia correspondiente a cada una
-
----
-
-## Reglas de formato
-
-### Markdown
-- Preservar todos los niveles de encabezado (`#`, `##`, `###`). No aplanar la jerarquía.
-- Preservar todos los bloques de código verbatim, incluyendo el identificador de lenguaje.
-- Preservar todos los links. Si se comprime el texto del link, debe seguir describiendo el destino.
-- Preservar tablas. Comprimir prosa dentro de celdas solo si es claramente verbosa.
-- No convertir prosa en listas de viñetas. No convertir listas en prosa.
-
-### Texto plano
-- Preservar saltos de párrafo.
-- Preservar marcadores estructurales visibles (títulos en MAYÚSCULAS, líneas de separación).
-- No introducir formato Markdown en un texto plano.
-
-### Para papers y libros académicos
-- Preservar el abstract/resumen del autor verbatim o con compresión mínima.
-- Preservar el orden de capítulos y secciones estrictamente.
-- Preservar todas las citas y la sección de referencias verbatim.
-- Preservar todas las leyendas de figuras verbatim.
-- Comprimir la prosa del cuerpo usando la prioridad de eliminación estándar.
-
----
-
-## Archivos grandes (más de 8.000 palabras)
-
-1. Dividir el texto en los límites de encabezados (H1 o H2)
-2. Comprimir cada sección de forma independiente, aplicando el mismo ratio a cada una
-3. Verificar que las transiciones entre secciones sigan teniendo sentido
-4. Ensamblar en el orden original
-5. Hacer una pasada final para eliminar redundancias introducidas en los límites de secciones
-
-Nunca dividir en medio de un procedimiento numerado, una tabla, o un bloque de código.
-
----
-
 ## Regla de re-compresión
 
 Si el usuario pide comprimir más o ajustar el resultado:
 
 - SIEMPRE re-comprimir desde el **texto original**, no desde la versión ya comprimida
-- Comprimir un texto comprimido acumula distorsión
+- Comprimir un texto comprimido acumula distorsión — como fotocopiar una fotocopia
 - Si el original ya no está disponible, informar al usuario y pedir que lo provea
 
 ---
