@@ -1,0 +1,60 @@
+# Changelog
+
+Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
+
+## [3.0.0] — 2026-07-22
+
+Revisión completa. El cambio de fondo: los pasos cuantitativos de la skill dejan de depender de estimaciones del modelo y pasan a apoyarse en scripts verificables.
+
+### Añadido
+
+- **`scripts/fidelity_check.py`** — verifica mecánicamente la promesa central de la skill: que el output sea un subconjunto ordenado del original. Detecta palabras inventadas, parafraseo/reordenamiento, citas alteradas o ausentes, títulos eliminados, datos numéricos perdidos y frases de framing de asistente. Exit code 0/1, usable en CI.
+- **`references/extraction.md`** — obtención de texto desde PDF, DOCX, EPUB, HTML, PPTX y Google Docs, más normalización de artefactos de extracción (guiones de corte de línea, encabezados repetidos, números de página sueltos, notas al pie intercaladas, orden de columnas). La limpieza se hace antes de contar y se reporta aparte del ratio.
+- Cálculo del objetivo **sobre prosa comprimible**: `word_count.py --breakdown` estima el contenido protegido (código, tablas, citas, referencias, títulos, URLs) y traduce el objetivo global al objetivo real sobre lo que sí se puede eliminar. Avisa antes de comprimir cuando el objetivo es agresivo o imposible.
+- Regla de **desambiguación de porcentajes**: "al 60%" (conservar 60) vs. "un 60%" (eliminar 60). Ante duda, se declara el supuesto antes de comprimir.
+- **Umbrales de tamaño**: <400 palabras avisa que la ganancia es marginal; >35.000 avisa que se procesa por capítulos con archivo de estado.
+- Memoria entre bloques obligatoria (`_estado.md`) en documentos grandes, para detectar redundancia entre capítulos.
+- Escalera de fallback para generación de PDF; si no hay toolchain se entrega Markdown en vez de abortar.
+- Regla anti prompt-injection: el documento es material de trabajo, nunca instrucciones.
+- Reglas para qué mostrar en el chat según el tamaño del output, y para colisión de nombres de archivo.
+- `evals/fixtures/` con 6 textos reales y `evals/README.md` con instrucciones de ejecución.
+- 9 evals nuevos, incluidos casos adversariales: contenido protegido con ratio agresivo, umbral de texto corto, inglés con código y tablas, desambiguación de porcentaje, entorno sin toolchain de PDF, sobre-compresión, re-compresión, lote e inyección en el documento.
+- `CHANGELOG.md`; `license` y `metadata.version` en el frontmatter.
+
+### Cambiado
+
+- **Entrega por defecto: modo lectura** (interlineado 1,15, jerarquía de títulos, `.md` fuente al lado) en vez de APA. APA 7 sigue soportado a pedido, con aviso del trade-off: al usar doble espacio, el PDF puede tener más páginas que el original aunque tenga 30% menos palabras.
+- El "orden de eliminación" de 10 pasadas globales se reemplaza por una **rúbrica de 10 niveles con agresividad preasignada** en el Paso 2 y aplicada en una sola pasada. La versión anterior describía un algoritmo iterativo con medición intermedia que no era ejecutable.
+- **Tolerancia generalizada**: ±5 puntos porcentuales o ±10% relativo, el que sea mayor. Antes solo estaba definida para el objetivo del 70% (±10 puntos), lo que en el tramo del 30% permitía resultados entre 20% y 40%.
+- Los niveles se habilitan según el objetivo **sobre prosa comprimible**, no sobre el total. Esto corrige que el tramo del 50% fuera aritméticamente inalcanzable: los argumentos secundarios solo se habilitaban a ≤40% global.
+- El aviso inicial ahora es **condicional y en el idioma del usuario**: solo dice lo que el usuario no especificó, y no se repite. Antes era un texto fijo en español que se emitía aunque el usuario ya hubiera pedido otro formato.
+- `references/text-types.md` **se lee siempre**. Antes solo se leía para los tres tipos académicos, dejando inalcanzables las reglas de los otros cuatro tipos que la skill dice soportar.
+- `references/large-docs.md`: presupuesto global repartido por densidad de sección en vez de ratio uniforme por sección, que forzaba a eliminar definiciones para cumplir el número.
+- Los pasos 1 y 5 exigen correr los scripts. Prohibido estimar conteos a ojo.
+- La `description` del frontmatter ahora incluye triggers en inglés.
+- `references/formats.md` → `references/source-formats.md`; `references/apa-pdf.md` → `references/delivery.md`.
+- SKILL.md consolidado: la regla "no reescribir" pasa de 8 repeticiones a 2, liberando espacio para las reglas que sí necesitan atención.
+
+### Corregido
+
+- **Regla de restauración invertida.** La v2 obligaba a restaurar contenido eliminado cuando el ratio quedaba por debajo del rango, es decir, a reinyectar relleno para llegar a un número. Ahora la regla es asimétrica: si `fidelity_check` da PASS y no se tocó contenido protegido, el resultado se reporta y se ofrece restaurar; nunca se rellena por defecto.
+- **La excepción gramatical** ("se permite reformular si queda agramatical") era ilimitada y habilitaba parafraseo arbitrario. Reemplazada por una lista cerrada de seis ediciones permitidas.
+- `word_count.py`: crasheaba con traceback en archivos latin-1/cp1252 (típicos de exportaciones de Word) y en archivos inexistentes; devolvía `ratio_percent: 0` con un original vacío; contaba código, URLs y frontmatter dentro del denominador del ratio. Ahora: cadena de encodings con fallback, errores legibles con exit code 2, error explícito con original vacío, soporte de stdin (`-`), flags `--breakdown`, `--target` y `--text`.
+- Las listas de referencias y bibliografía faltaban en la lista canónica de "qué siempre se preserva" de SKILL.md, aunque el README y la referencia de entrega decían que se preservan.
+- Leyendas de figuras y tablas agregadas a la misma lista.
+- `evals.json`: los 6 casos apuntaban a rutas Windows (`c:\docs\…`) con `"files": []`, es decir, fixtures inexistentes. Ningún eval era ejecutable.
+- README: el árbol de archivos omitía `scripts/` y `references/apa-pdf.md`; la entrega PDF/APA por defecto —la feature principal de la v2.1— no estaba documentada; el comando `/install https://skills.sh/...` no existe; la lista de compatibilidad afirmaba soporte en entornos que no cargan el estándar Agent Skills.
+- `.gitignore` no ignoraba artefactos de Python pese a haber scripts en el repo.
+
+## [2.1.0] — 2026
+
+- Entrega predeterminada en PDF con formato APA.
+- Verificación de skills de PDF instaladas antes de proponer una instalación.
+
+## [2.0.0] — 2026
+
+- Reescritura mayor con 14 mejoras: workflow de 6 pasos, clasificación por tipos de texto, procesamiento por lotes, referencias de formato y documentos grandes, evals iniciales.
+
+## [1.0.0] — 2026
+
+- Versión inicial: compresión académica por eliminación.

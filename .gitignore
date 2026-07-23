@@ -11,3 +11,17 @@ desktop.ini
 
 # Node
 node_modules/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# Salidas de trabajo de la skill
+*_comprimido.*
+_estado.md
+outputs/
