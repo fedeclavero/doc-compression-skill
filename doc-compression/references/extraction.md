@@ -43,7 +43,7 @@ Intentar solo métodos confiables ya disponibles en el entorno. Si ninguno funci
 | PPTX | skill `pptx` / `office` | `python-pptx` |
 | Google Docs | pedir export a `.docx` o `.md` | — |
 
-Para PDF escaneado sin capa de texto hace falta OCR: avisar explícitamente que el resultado puede tener errores de reconocimiento y que la compresión los arrastrará.
+Para PDF escaneado sin capa de texto hace falta OCR: usar [olmocr](https://github.com/allenai/olmocr). Avisar explícitamente que el resultado puede tener errores de reconocimiento y que la compresión los arrastrará.
 
 ## Normalización post-extracción
 
