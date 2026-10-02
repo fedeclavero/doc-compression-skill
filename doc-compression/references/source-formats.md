@@ -1,37 +1,22 @@
-# Reglas según el formato del texto fuente
+# Estructura y formatos de origen
 
-## Markdown
+- **Markdown:** conservar nivel y ocurrencias de títulos, frontmatter, enlaces,
+  notas emparejadas, tablas, listas, código y marcadores de figuras. El núcleo
+  aplica protección conservadora; sintaxis desconocida exige revisión adicional.
+- **Texto plano:** conservar párrafos y marcadores visibles, incluyendo columnas
+  alineadas. No interpretar arte ASCII o fórmulas como prosa. La salida editable
+  puede conservar `.txt` si fue solicitado; no añadir títulos o listas.
+- **Papers/libros:** conservar definiciones, citas y atribuciones juntas. Mantener
+  referencias, tablas, figuras y leyendas. No reducir el abstract del autor si su
+  función requiere lectura autónoma. Si hay índice paginado, regenerarlo al
+  renderizar mediante la capacidad documental; conservar el original por separado.
+- **Documentación:** comandos, rutas, flags, valores, salidas, procedimientos,
+  advertencias de compatibilidad y deprecaciones permanecen intactos.
 
-- Preservar todos los niveles de encabezado (`#`, `##`, `###`). No aplanar la jerarquía.
-- Preservar los bloques de código verbatim, incluido el identificador de lenguaje.
-- Preservar el frontmatter YAML verbatim.
-- Preservar todos los links. Si se comprime el texto del link, debe seguir describiendo el destino.
-- Preservar tablas. Comprimir prosa dentro de celdas solo si es claramente verbosa; nunca eliminar filas ni columnas.
-- Preservar notas al pie y sus definiciones (`[^1]`), emparejadas: si se elimina la referencia, eliminar también la definición, y viceversa.
-- Preservar admonitions / callouts (`> [!NOTE]`, `> [!WARNING]`) con su marcador.
-- No convertir prosa en viñetas ni viñetas en prosa.
+Una bibliografía termina en el siguiente título de igual o mayor jerarquía; un
+apéndice posterior no debe clasificarse como bibliografía. No eliminar una nota o
+figura necesaria para luego “arreglar” su referencia eliminando también la llamada.
 
-## Texto plano
-
-- Preservar saltos de párrafo.
-- Preservar marcadores estructurales visibles: títulos en MAYÚSCULAS, líneas de separación, numeración de secciones.
-- No introducir formato Markdown en un texto plano.
-- Si el texto usa ancho fijo (columnas alineadas, arte ASCII), no reflowear esas zonas.
-
-## Papers y libros académicos
-
-- Preservar el abstract/resumen del autor verbatim o con compresión mínima.
-- Preservar el orden de capítulos y secciones estrictamente.
-- Preservar todas las citas y la sección de referencias verbatim.
-- Preservar todas las leyendas de figuras y tablas verbatim.
-- Preservar las citas en el texto (`(Piaget, 1970)`, `[12]`) junto a la afirmación que sostienen: si se elimina la afirmación se elimina su cita, pero nunca al revés.
-- Si hay índice o tabla de contenidos, conservarlo, pero avisar que los números de página dejan de ser válidos.
-- Preservar las referencias cruzadas ("ver Capítulo 3", "como muestra la Figura 2") solo si el destino sobrevive; si el destino se eliminó, eliminar también la referencia cruzada.
-- Comprimir la prosa del cuerpo con la rúbrica de niveles estándar.
-
-## Documentación técnica
-
-- Preservar comandos, rutas, nombres de flags, valores de configuración y salidas de ejemplo verbatim.
-- Preservar la numeración de los pasos de un procedimiento; nunca fusionar dos pasos en uno.
-- Eliminar el contexto introductorio redundante ("esta guía le mostrará cómo…") con L3.
-- Preservar advertencias de compatibilidad, notas de deprecación y breaking changes verbatim.
+El PDF extraído con `-layout` no es Markdown semántico. Revisar y normalizar el orden
+de lectura, las tablas y la jerarquía contra las páginas antes de preparar el plan.
+El núcleo no reconstruye por sí solo las figuras ni el diseño del PDF original.

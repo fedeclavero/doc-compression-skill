@@ -1,70 +1,38 @@
-# Evals de doc-compression
+# Evaluación v4
 
-## Estructura
-
-- `evals.json` — 15 casos. Cada uno tiene:
-  - `prompt` — lo que escribe el usuario
-  - `files` — fixtures reales del repo (rutas relativas a `doc-compression/`)
-  - `automated_checks` — comprobaciones deterministas que se corren con los scripts de la skill
-  - `expectations` — juicio cualitativo (LLM-judge o revisión humana)
-- `fixtures/` — textos reales, escritos para este repo, con redundancia deliberada.
-
-## Fixtures
-
-| Archivo | Palabras | Protegido | Qué ejercita |
-|---|---|---|---|
-| `academico-tecnico-es.md` | ~585 | ~139 | Definiciones, taxonomía, tabla, cita, referencias |
-| `ensayo-citas-es.md` | ~565 | ~119 | Citas verbatim, conectores inferenciales, hedging |
-| `blog-productividad-es.md` | ~485 | ~48 | Tono conversacional, pasos numerados |
-| `denso-protegido-es.md` | ~460 | ~150 | Objetivo agresivo sobre prosa comprimible |
-| `tecnico-en.md` | ~398 | ~157 | Inglés, código, tabla, warnings, deprecaciones |
-| `texto-corto-es.md` | ~230 | — | Umbral de 400 palabras |
-
-Los números exactos se obtienen con el script; cambian si se editan los fixtures.
-
-## Correr las comprobaciones automáticas
-
-Los `automated_checks` no necesitan un harness: son invocaciones de los scripts de la skill.
+Desde la raíz del repositorio:
 
 ```bash
-cd doc-compression
-
-# Medir un fixture y su objetivo real sobre prosa comprimible
-python3 scripts/word_count.py evals/fixtures/academico-tecnico-es.md --breakdown --target 70 --text
-
-# Verificar un output producido por el agente
-python3 scripts/fidelity_check.py \
-  evals/fixtures/academico-tecnico-es.md \
-  /ruta/al/output_comprimido.md \
-  --target 70 --text
+python3 -m unittest discover -s tests -v
+python3 doc-compression/evals/run_evals.py
 ```
 
-`fidelity_check.py` devuelve exit code **0** si no hay errores y **1** si hay al menos uno, así que se puede encadenar en CI:
+La primera orden ejecuta regresiones y pruebas de integridad, planes, revisión,
+estado, límites de extracción, renderizado y fallbacks. La segunda comprueba los
+seis fixtures declarados en `evals.json`; no ejecuta ni puntúa comprensión semántica.
+Ambas devuelven código no cero al fallar. La CI ejecuta el núcleo en Python 3.10 y
+3.14; las integraciones reales se omiten cuando el motor requerido no está instalado.
 
-```bash
-for f in evals/fixtures/*.md; do
-  out="outputs/$(basename "$f")"
-  python3 scripts/fidelity_check.py "$f" "$out" --target 70 || echo "FAIL: $f"
-done
-```
+## Capas de evidencia
 
-## Qué verifica cada check
+- **Regresiones deterministas:** los ejemplos de negación, signos, fórmulas, citas,
+  tablas y jerarquía de v3 no pueden volver a una aprobación mecánica engañosa.
+- **Integración:** se generan PDFs sintéticos temporalmente; no dependen de rutas
+  personales. Capacidades ausentes y timeouts se simulan explícitamente mediante
+  mocks. Las pruebas con motores reales están identificadas y condicionadas a su
+  presencia. Un mock no es una medición de reconocimiento OCR.
+- **Comportamiento del agente:** los casos `agent_evaluations` requieren ejecutar
+  la skill y revisar sus artefactos; no son comandos disfrazados de assertions.
+  Guardar plan, fuente, salida, revisión y reporte en un directorio separado.
+- **Comprensión:** preparar preguntas desde el original sobre conceptos, límites,
+  distinciones y relaciones. Evaluar si ambas versiones permiten responderlas;
+  revisión humana o independiente complementa el juicio del agente autor.
 
-| Check | Severidad | Significa |
-|---|---|---|
-| `invented_words` | error | Hay palabras que no existen en el original: se escribió texto nuevo |
-| `reordered_or_paraphrased` | error | >3% de tokens fuera de orden: parafraseo o reordenamiento |
-| `minor_reordering` | aviso | <3% fuera de orden: probablemente una edición permitida |
-| `heading_missing` | error | Se eliminó un título del original |
-| `heading_order` | aviso | Los títulos conservados cambiaron de orden |
-| `quote_altered` | error | Una cita textual fue modificada |
-| `quote_missing` | aviso | Una cita desapareció entera |
-| `assistant_framing` | error | Se introdujo voz de asistente ("el autor argumenta") |
-| `numbers_missing` | aviso | Datos numéricos del original ausentes |
-| `under_compressed` / `over_compressed` | aviso | Ratio fuera del rango de tolerancia |
+No hay objetivo universal de porcentaje, tamaño mínimo de texto ni popularidad
+como sustituto de calidad. Informar reducción, pérdidas encontradas, completitud
+de entrega e intervenciones necesarias. No extrapolar un caso satisfactorio a
+una garantía universal ni presentar validaciones de fixtures como benchmarks de IA.
 
-## Limitaciones conocidas
-
-- La detección de subsecuencia es golosa: si el output reordena mucho, los conteos de tokens problemáticos se inflan en cascada. Sirve como señal de "acá pasó algo", no como diff exacto.
-- `breakdown` estima el contenido protegido con heurísticas de Markdown. En texto plano sin marcado subestima tablas y código.
-- Los `expectations` requieren juicio: no hay grader automático incluido. Se pueden correr con un LLM-judge o revisar a mano.
+Los conteos se calculan en cada ejecución, no se duplican en tablas estáticas.
+La evaluación documentada de esta actualización está en `docs/validation-v4.md`
+en la raíz del repositorio.

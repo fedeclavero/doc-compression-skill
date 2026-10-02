@@ -2,6 +2,51 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
+## [4.0.0] — 2026-10-01
+
+Actualización mayor: compresión extractiva adaptativa, edición por fragmentos
+anclados y revisión semántica separada de las comprobaciones mecánicas.
+
+### Cambios incompatibles
+
+- Sin objetivo predeterminado de conservar el 70%; la reducción depende del contenido.
+- `fidelity_check.py` devuelve `REVIEW_REQUIRED` (exit 3) para prosa cambiada sin
+  revisión vinculada. `REVIEWED` requiere plan y revisión; se retira el `PASS` genérico.
+- JSON de conteo/protección renovado; imposibilidad aritmética y viabilidad semántica
+  quedan separadas. Eliminado el fallback silencioso a cp1252/latin-1; codificación explícita.
+- Núcleo: Python 3.10+. Herramientas externas incluidas requieren POSIX.
+
+### Añadido
+
+- `compress.py`: preparación, aplicación de planes, revisión, entrega y estado reanudable.
+- Bloques y offsets exactos, protección estructural conservadora, reparaciones explícitas
+  y artefactos/revisiones vinculados por SHA-256.
+- Revisión por bloque y preguntas de comprensión con evidencia en fuente y salida.
+- Extracción PDF nativa por página, OCR Tesseract opcional/adaptativo con límites;
+  manifiesto de procedencia y puerta de revisión de extracción/activos visuales.
+- Renderizador conservador HTML/PDF con LibreOffice y cotejo de caracteres recuperados;
+  fallback Markdown para un formato no obligatorio. Tablas compactas sin salto de celda.
+- Regresiones ejecutables, fixtures medidos, pruebas de integración y workflow CI.
+- README bilingüe, banner SVG, metadata de interfaz y baseline de búsqueda con Find Skills.
+- Ejemplo académico completo con plan, revisión, auditoría y PDF revisado visualmente.
+
+### Corregido
+
+- Protecciones contabilizadas como unión de intervalos, sin sumar solapamientos.
+- Jerarquía/ocurrencias de títulos, límites de bibliografía, citas cortas/multilínea,
+  signos y unidades, tablas, código y fórmulas reconocidas.
+- Contradicciones sobre conservación, porcentajes, pasadas, textos cortos y lotes:
+  controles internos y continuidad autónoma dentro del pedido del usuario.
+- Eliminación del OCR pesado obligatorio, instalación ligada a un proveedor y APA
+  inferido automáticamente de pedidos para estudiar o para la facultad.
+
+### Límites documentados
+
+- Semántica y comprensión se evalúan por un revisor; no se prueban automáticamente.
+- Lectores DOCX/EPUB/HTML/PPTX, reconstrucción de figuras y maquetación avanzada dependen
+  de capacidades instaladas. El parser/renderizador no implementan todo Markdown.
+- La actualización del índice de Skills es externa a este repositorio; no se garantiza aparición inmediata en búsquedas.
+
 ## [3.0.0] — 2026-07-22
 
 Revisión completa. El cambio de fondo: los pasos cuantitativos de la skill dejan de depender de estimaciones del modelo y pasan a apoyarse en scripts verificables.

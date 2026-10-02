@@ -1,0 +1,111 @@
+{
+  "schema_version": 1,
+  "source_sha256": "db85a2feef81e106e8d8c8d0d3fba165c0c131a55c61d105c1b7c729bb5940c0",
+  "output_sha256": "1495454090757b97ade735a5a814e2be07ebffc322996a4a234692942b9f6665",
+  "plan_sha256": "8f8e7dad4e320d0b0ac27eaca3c1c9d5cf0285919caf90821a11c9e935350759",
+  "reviewer": "Codex: comparación directa del fixture y candidato",
+  "review_method": "agent_comparison",
+  "blocks": [
+    {
+      "block_id": "b00005",
+      "accepted": true,
+      "checks": {
+        "claims_and_definitions": true,
+        "conditions_and_attribution": true,
+        "examples_and_dependencies": true,
+        "grammar_and_cohesion": true
+      },
+      "source_evidence": "proviene fundamentalmente de la obra de Thomas Kuhn.",
+      "rationale": "Se conserva procedencia, ámbito, contraste teoría/paradigma y amplitud. Solo desaparecen preámbulos e intensidad; las mayúsculas reparan los nuevos inicios."
+    },
+    {
+      "block_id": "b00007",
+      "accepted": true,
+      "checks": {
+        "claims_and_definitions": true,
+        "conditions_and_attribution": true,
+        "examples_and_dependencies": true,
+        "grammar_and_cohesion": true
+      },
+      "source_evidence": "sigue siendo la base de la discusión contemporánea y actual.",
+      "rationale": "Cita de Kuhn, año y definición exactos. Sigue siendo la base conserva su vigencia; actual duplicaba contemporánea y la valoración influyente se solapaba con esa función."
+    },
+    {
+      "block_id": "b00011",
+      "accepted": true,
+      "checks": {
+        "claims_and_definitions": true,
+        "conditions_and_attribution": true,
+        "examples_and_dependencies": true,
+        "grammar_and_cohesion": true
+      },
+      "source_evidence": "se reconocen habitualmente tres grandes paradigmas.",
+      "rationale": "Se conserva habitualmente porque matiza la clasificación; específico solo reiteraba el ámbito explícito de psicología educacional."
+    },
+    {
+      "block_id": "b00017",
+      "accepted": true,
+      "checks": {
+        "claims_and_definitions": true,
+        "conditions_and_attribution": true,
+        "examples_and_dependencies": true,
+        "grammar_and_cohesion": true
+      },
+      "source_evidence": "es el uso de pruebas estandarizadas de rendimiento para evaluar el logro de objetivos curriculares predefinidos.",
+      "rationale": "Los dos ejemplos y sus detalles permanecen; desaparece únicamente la descripción del segundo como equivalente al primero."
+    },
+    {
+      "block_id": "b00023",
+      "accepted": true,
+      "checks": {
+        "claims_and_definitions": true,
+        "conditions_and_attribution": true,
+        "examples_and_dependencies": true,
+        "grammar_and_cohesion": true
+      },
+      "source_evidence": "El aprendizaje deja de entenderse como adquisición de conductas y pasa a entenderse como construcción de significado en un contexto situado.",
+      "rationale": "Se preserva la consecuencia y el contraste completo, negociación de sentidos y negación del dispositivo de transmisión; se retira la invitación a leer el apartado."
+    }
+  ],
+  "global_checks": {
+    "coverage": true,
+    "argument_order": true,
+    "cross_references": true,
+    "reading_comprehension": true
+  },
+  "comprehension_checks": [
+    {
+      "question": "¿De dónde proviene la noción de paradigma?",
+      "source_evidence": "proviene fundamentalmente de la obra de Thomas Kuhn.",
+      "output_evidence": "proviene fundamentalmente de la obra de Thomas Kuhn.",
+      "equivalent": true
+    },
+    {
+      "question": "¿Cómo concibe el positivismo la realidad y el aprendizaje?",
+      "source_evidence": "existe una realidad objetiva, externa al sujeto, que puede ser conocida mediante la aplicación rigurosa del método científico.",
+      "output_evidence": "existe una realidad objetiva, externa al sujeto, que puede ser conocida mediante la aplicación rigurosa del método científico.",
+      "equivalent": true
+    },
+    {
+      "question": "¿Qué distingue la realidad social interpretativa?",
+      "source_evidence": "la realidad social no es un objeto externo sino una construcción de significados compartidos.",
+      "output_evidence": "la realidad social no es un objeto externo sino una construcción de significados compartidos.",
+      "equivalent": true
+    },
+    {
+      "question": "¿Qué dimensión añade el sociocrítico?",
+      "source_evidence": "la de las relaciones de poder.",
+      "output_evidence": "la de las relaciones de poder.",
+      "equivalent": true
+    },
+    {
+      "question": "¿Qué cambia en la evaluación docente interpretativa?",
+      "source_evidence": "Un docente situado en el paradigma interpretativo privilegiará el portafolio y la observación etnográfica.",
+      "output_evidence": "Un docente situado en el paradigma interpretativo privilegiará el portafolio y la observación etnográfica.",
+      "equivalent": true
+    }
+  ],
+  "limitations": [
+    "Ejemplo académico sintético del repositorio; revisión realizada por el mismo agente, no un estudio de comprensión humana."
+  ]
+}

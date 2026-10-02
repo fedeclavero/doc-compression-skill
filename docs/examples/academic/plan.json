@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "source_sha256": "db85a2feef81e106e8d8c8d0d3fba165c0c131a55c61d105c1b7c729bb5940c0",
+  "edits": [
+    {
+      "block_id": "b00005",
+      "start": 0,
+      "end": 117,
+      "expected": "Antes de comenzar el desarrollo de este capítulo, resulta absolutamente necesario y sumamente importante aclarar que ",
+      "kind": "delete",
+      "reason": "Preámbulo al lector sin definición ni atribución; se conserva la noción y su procedencia."
+    },
+    {
+      "block_id": "b00005",
+      "start": 117,
+      "end": 118,
+      "expected": "l",
+      "replacement": "L",
+      "kind": "capitalization",
+      "reason": "Inicio de oración tras suprimir preámbulo."
+    },
+    {
+      "block_id": "b00005",
+      "start": 238,
+      "end": 326,
+      "expected": "Como ya hemos mencionado anteriormente en la introducción general de este mismo manual, ",
+      "kind": "delete",
+      "reason": "Recordatorio de otra sección; la distinción entre teoría y paradigma queda completa."
+    },
+    {
+      "block_id": "b00005",
+      "start": 326,
+      "end": 327,
+      "expected": "u",
+      "replacement": "U",
+      "kind": "capitalization",
+      "reason": "Inicio de oración tras suprimir recordatorio."
+    },
+    {
+      "block_id": "b00005",
+      "start": 449,
+      "end": 469,
+      "expected": "extraordinariamente ",
+      "kind": "delete",
+      "reason": "Intensificador del alcance; se conserva amplio y abarcativo."
+    },
+    {
+      "block_id": "b00007",
+      "start": 226,
+      "end": 266,
+      "expected": ", que resulta increíblemente influyente,",
+      "kind": "delete",
+      "reason": "Valoración enfática redundante con sigue siendo la base; cita y atribución intactas."
+    },
+    {
+      "block_id": "b00007",
+      "start": 317,
+      "end": 326,
+      "expected": " y actual",
+      "kind": "delete",
+      "reason": "Sinónimo redundante con contemporánea."
+    },
+    {
+      "block_id": "b00011",
+      "start": 12,
+      "end": 23,
+      "expected": "específico ",
+      "kind": "delete",
+      "reason": "El dominio psicología educacional permanece explícito."
+    },
+    {
+      "block_id": "b00017",
+      "start": 171,
+      "end": 245,
+      "expected": ", que ilustra exactamente lo mismo que el anterior pero desde otro ángulo,",
+      "kind": "delete",
+      "reason": "Comentario sobre el ejemplo; ambos ejemplos concretos permanecen íntegros."
+    },
+    {
+      "block_id": "b00023",
+      "start": 0,
+      "end": 29,
+      "expected": "En este apartado veremos que ",
+      "kind": "delete",
+      "reason": "Meta-comentario de lectura; se conserva la consecuencia educativa y su explicación."
+    },
+    {
+      "block_id": "b00023",
+      "start": 29,
+      "end": 30,
+      "expected": "l",
+      "replacement": "L",
+      "kind": "capitalization",
+      "reason": "Inicio de oración tras retirar meta-comentario."
+    }
+  ]
+}

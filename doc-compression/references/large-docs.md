@@ -1,79 +1,37 @@
-# Documentos grandes (más de 8.000 palabras)
+# Documentos grandes, reanudación y lotes
 
-## Presupuesto global, no ratio uniforme
+Segmentar según estructura y espacio disponible de contexto; no afirmar que un
+umbral fijo de palabras equivale al límite de todos los modelos.
 
-> [!CAUTION]
-> **No aplicar el mismo ratio a todas las secciones.** Una introducción motivacional puede
-> comprimirse al 40%; una sección de definiciones no baja del 90% sin violar la regla de
-> preservación. Ratio uniforme por sección fuerza a eliminar contenido protegido.
+1. Preparar una vez el original completo. El inventario mantiene IDs/offsets.
+2. Leer una sección más su contexto necesario (definiciones anteriores, conclusión
+   siguiente, notas y referencias). Conservar relaciones en una nota de trabajo
+   identificada por el hash del original; no reducirla a “conceptos ya vistos”.
+3. Escribir decisiones de recorte por bloque con los IDs globales. Fusionar los
+   planes parciales manteniendo un único `source_sha256`; aplicar desde el original.
+4. Guardar cada plan terminado. `apply` persiste candidato e historial por hash.
+   `status --work DIRECTORIO` comprueba que fuente y candidato no fueron alterados.
+5. Tras reunir las decisiones, revisar transiciones y dependencias globales.
+   Toda modificación posterior invalida la revisión anterior del resultado.
 
-El objetivo se administra como **presupuesto global de palabras a eliminar**, repartido según la densidad medida de cada sección:
+No eliminar automáticamente una definición repetida entre capítulos: puede permitir
+leer ese capítulo por separado. No fijar cuotas uniformes por sección. Eliminar
+solo lo prescindible; no escalar hacia argumentos distintos para completar un cupo.
 
-1. Dividir el texto y contar cada bloque:
-   ```bash
-   python3 scripts/word_count.py bloque_01.md --breakdown --text
-   ```
-2. Clasificar cada bloque por densidad: `alta` (definiciones, datos, procedimientos, referencias), `media` (argumentación, análisis), `baja` (introducciones, motivación, recapitulaciones, ejemplos extendidos).
-3. Repartir el presupuesto de eliminación: baja ≈ 2× la media del documento, media ≈ la media, alta ≈ 0,3× la media.
-4. Ajustar hasta que la suma dé el objetivo global.
+Si un bloque excede el contexto, leerlo por párrafos completos con solapamiento de
+contexto de lectura; aplicar cada recorte una sola vez por ID y offset. Nunca dividir
+citas, tablas, procedimientos o fórmulas para forzar un tamaño.
 
-Ejemplo — 20.000 palabras, objetivo 70% (eliminar 6.000):
+## Lotes
 
-| Bloque | Palabras | Densidad | A eliminar |
-|---|---|---|---|
-| Introducción | 2.000 | baja | 900 |
-| Marco teórico | 6.000 | media | 1.800 |
-| Definiciones | 4.000 | alta | 400 |
-| Discusión | 6.000 | media | 1.800 |
-| Conclusiones | 2.000 | media | 600 |
-| **Total** | **20.000** | | **5.500** |
+Procesar todos los archivos solicitados, en el orden dado o alfabético si no se
+indicó. Cada archivo tiene directorio de trabajo propio. Verificar el primero
+internamente y continuar sin confirmación rutinaria. Un fallo de extracción de un
+archivo no bloquea los demás: entregar un resumen por archivo y señalar el pendiente.
+No presentar el lote como completo si hay archivos pendientes.
 
-Si la suma no llega al objetivo, subir la agresividad de los bloques de densidad baja y media antes de tocar los de densidad alta. Si aun así no alcanza, aplicar la regla de "objetivo inalcanzable" del Paso 5.
+## Nueva compresión
 
-## División
-
-1. Cortar en límites de encabezado (H1 o H2).
-2. **Sin encabezados** (ensayos largos, narrativa continua, textos filosóficos): bloques de ~1.500 palabras cortando en el límite de párrafo más cercano.
-3. Nunca cortar en medio de: un procedimiento numerado, una tabla, un bloque de código, una cita textual extensa, una lista de definiciones relacionadas, una oración.
-
-## Memoria entre bloques — obligatoria
-
-Procesar bloques de forma independiente hace **invisible la redundancia entre bloques**, que en libros y tesis es la principal fuente de repetición: el mismo concepto se reintroduce en cada capítulo.
-
-Mantener un archivo de estado (`_estado.md` en el directorio de trabajo) y actualizarlo después de cada bloque:
-
-```markdown
-## Conceptos ya definidos
-- paradigma positivista — definido en §1.2, no volver a conservar la definición completa
-- zona de desarrollo próximo — definido en §3.1
-
-## Citas ya conservadas
-- Piaget (1970), "el objetivo principal…" — §1.4
-
-## Decisiones tomadas
-- Los ejemplos de aula se conservan uno por capítulo (L6 activo)
-- Palabras eliminadas hasta acá: 3.420 / presupuesto 6.000
-```
-
-Al comprimir el bloque N, leer el estado primero: si una definición ya figura, su reaparición es una repetición de nivel L2 y se elimina; su primera aparición nunca.
-
-## Documentos de más de 35.000 palabras
-
-No entran en una sola lectura. Avisar al usuario:
-
-> Son ~50.000 palabras, más de lo que puedo leer de una vez. Voy a procesarlo por capítulos, llevando un registro de lo ya comprimido para no perder coherencia. Te aviso al terminar cada capítulo.
-
-- Procesar capítulo por capítulo, escribiendo cada resultado a disco al terminarlo.
-- Actualizar `_estado.md` después de cada uno.
-- Nunca mantener el documento entero en contexto: leer del archivo lo que haga falta.
-
-## Ensamblado y verificación final
-
-1. Concatenar en el orden original.
-2. Pasada de límites: eliminar redundancias que aparecieron al unir bloques (una recapitulación al final del bloque N que repite la apertura del N+1).
-3. Verificar que las transiciones entre secciones sigan teniendo sentido.
-4. Correr la verificación **sobre el documento completo**, no bloque por bloque:
-   ```bash
-   python3 scripts/fidelity_check.py original.md comprimido.md --target 70 --text
-   ```
-   Un texto ensamblado puede dar PASS por bloque y FAIL en conjunto (títulos fuera de orden, citas duplicadas).
+Reabrir el original de trabajo; comprobar su hash con `status`. Generar un plan y
+resultado nuevos. Nunca volver a comprimir una salida perdiendo el vínculo con la
+fuente. Respetar ajustes anteriores del usuario al revisar qué conservar.

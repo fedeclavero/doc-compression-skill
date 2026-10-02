@@ -25,3 +25,8 @@ venv/
 *_comprimido.*
 _estado.md
 outputs/
+
+# Local compression runs and extraction artifacts
+.compression-work/
+*.audit.json
+*.manifest.json

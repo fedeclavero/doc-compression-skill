@@ -1,74 +1,98 @@
-# Obtener el texto desde un archivo binario
+# Extracción adaptativa y normalización
 
-La extracción **no es responsabilidad de esta skill**, pero sí lo es no comprimir basura. Este archivo cubre cómo conseguir el texto y cómo limpiarlo antes de medirlo.
+## Elegir capacidad sin trasladar trabajo técnico al usuario
 
-## 1. Buscar capacidad ya instalada — primero
-
-Antes de pedir instalar nada, revisar las skills y herramientas activas. Buscar capacidades como `pdf`, `docx`, `documents`, `doc`, `office`, `ocr-document-processor` o equivalentes. **Si existe una compatible, usarla y no pedir instalar otra.** Si el entorno no permite verificarlo, preguntar brevemente si el usuario ya tiene una skill de documentos instalada.
-
-## 2. Pedir autorización antes de instalar
-
-Si no hay ninguna disponible:
-
-> Para leer este PDF necesito una skill de PDF y no encontré una instalada. ¿Me autorizás a instalar la skill de Anthropic? https://skills.sh/anthropics/skills/pdf
-
-Con `npx skills`:
+1. Texto/Markdown: lectura UTF-8 estricta; UTF-16 con BOM en el núcleo. Para otra
+   codificación, identificarla y pasar `--encoding`; nunca aceptar bytes arbitrarios
+   como latin-1 silenciosamente.
+2. PDF nativo: Poppler (`pdfinfo`, `pdftotext`) por página. Mantener el manifiesto.
+3. PDF escaneado/mixto: extracción nativa primero; OCR solo en páginas con señales
+   de extracción dudosa. Usar Tesseract instalado con idiomas correctos.
+4. DOCX/EPUB/HTML/PPTX: usar una capacidad instalada que preserve estructura y activos.
+   Los scripts incluidos no implementan esos lectores. Para Google Docs, preferir
+   conector autorizado disponible antes de pedir exportación manual.
+5. Si falta un motor, aprovechar alternativas instaladas. Instalar solo dentro de
+   las autorizaciones existentes; pedir una autorización concreta cuando sea necesaria.
 
 ```bash
-npx skills add https://github.com/anthropics/skills --skill pdf
+python3 <skill-dir>/scripts/extract_document.py --capabilities
+python3 <skill-dir>/scripts/extract_document.py entrada.pdf --output extraido.txt --ocr --lang spa+eng
 ```
 
-**No instalar nada sin permiso explícito.** No recomendar la skill de PDF de OpenAI para este flujo.
+Los motores externos incluidos requieren POSIX. Texto/Markdown y el núcleo son
+portables. La presencia de un ejecutable no demuestra que la conversión funcione.
 
-Si falta Python, una librería o una herramienta del sistema, verificarlo en silencio primero. No mandar a un usuario principiante a ejecutar comandos que el agente puede correr. Si hace falta autorización, pedirla en lenguaje simple:
+## OCR ligero por página
 
-> Para procesar este archivo necesito instalar componentes locales de lectura de documentos. Puedo configurarlo automáticamente. ¿Me autorizás?
+El motor base es Tesseract, sin obligación de GPU ni descarga de un modelo de visión
+gigante. Los idiomas/modelos son dependencias opcionales del entorno. Procesar una
+página a la vez, con límites de raster, memoria por proceso y tiempo. No acumular
+imágenes de todo el libro ni lanzar múltiples OCR en paralelo por defecto.
 
-## 3. Sin autorización o sin camino automatizable
+La resolución de partida es 300 DPI, reducida cuando el tamaño raster o el límite
+de recursos lo requiere. Una imagen inclinada o un idioma incorrecto requieren
+corregir el problema de entrada; más pasadas iguales no garantizan una mejora.
 
-Intentar solo métodos confiables ya disponibles en el entorno. Si ninguno funciona:
+El script usa señales de texto vacío, caracteres extraños y escasez de contenido
+para seleccionar páginas. Son señales de triage, no pruebas de calidad. Pueden
+pasar por alto un OCR existente incorrecto; inspeccionar también páginas con texto
+aparentemente sano. Si la heurística no seleccionó una página errónea, usar la
+capacidad OCR instalada sobre esa página y registrar la sustitución.
 
-> No puedo extraer el texto completo de este archivo con las herramientas disponibles. Para continuar necesitás habilitar una herramienta de lectura de documentos o autorizar la instalación de la skill recomendada: https://skills.sh/anthropics/skills/pdf
+Si un OCR estándar no recupera fórmulas, columnas complejas o una página degradada,
+escalar solo ese caso a una capacidad de visión/OCR instalada y apropiada. No
+instalar automáticamente un motor pesado ni prometer la misma calidad para toda
+imagen. Comparar el resultado con la página; conservar el fragmento original como
+imagen cuando sea útil y el formato lo permita. Un área ilegible debe quedar
+identificada, nunca reconstruida por conjetura.
 
-**No comprimir sin el texto completo.** No improvisar extracción con métodos no verificados.
+## Manifiesto y puerta de revisión
 
-## Por formato
+`OUTPUT.manifest.json` registra hashes de fuente/texto, páginas, offsets, método,
+señales, incidencias y activos visuales no extraídos. `review_required` no autoriza
+comprimir. Tampoco `ok` prueba fidelidad visual: los PDF necesitan inspección de
+orden, tablas, fórmulas y figuras que el extractor no reconstruye.
 
-| Formato | Vía preferida | Vía alternativa |
-|---|---|---|
-| PDF | skill `pdf` instalada | `pdftotext -layout`, `pymupdf`, `pdfplumber` |
-| DOCX | skill `docx` / `office` | `pandoc -t markdown`, `python-docx` |
-| EPUB | `pandoc -t markdown` | descomprimir y leer el XHTML |
-| HTML | `pandoc -t markdown` | extracción de texto plano |
-| PPTX | skill `pptx` / `office` | `python-pptx` |
-| Google Docs | pedir export a `.docx` o `.md` | — |
+`prepare` detecta el manifiesto compañero y bloquea incidencias pendientes o revisión
+visual faltante. Tras comparar las páginas, pasar `--extraction-review REVISION.json`:
 
-Para PDF escaneado sin capa de texto hace falta OCR: usar [olmocr](https://github.com/allenai/olmocr). Avisar explícitamente que el resultado puede tener errores de reconocimiento y que la compresión los arrastrará.
+```json
+{
+  "manifest_sha256": "HASH_JSON_CANONICO_DEL_MANIFIESTO",
+  "canonical_sha256": "HASH_DEL_TEXTO_EXTRAIDO",
+  "reviewer": "agente que comparó las páginas",
+  "visuals_accounted_for": true,
+  "pages": [{"page": 1, "accepted": true, "evidence": "Descripción concreta de la comparación y resolución de incidencias."}]
+}
+```
 
-## Normalización post-extracción
+Cubrir todas las páginas. Obtener `manifest_sha256` con
+`doc_compression_core.edits.object_hash(manifest)` desde la ruta de scripts;
+`canonical_sha256` ya figura en el manifiesto. Si hubo normalización, mantener el
+bruto y su manifiesto, guardar un manifiesto compañero para el normalizado con el
+nuevo hash y registro `normalization` de cambios y hash bruto. Revisar esa versión;
+no reutilizar una aprobación del texto anterior. Resolver esas incidencias y
+registrar la comparación antes de `prepare`. Si el
+texto proviene de otro lector, mantener información equivalente. Para extracción
+parcial, informar las páginas pendientes y no presentar la salida como completa.
 
-> [!IMPORTANT]
-> La limpieza de artefactos se hace **antes** de contar palabras, y **no cuenta como compresión**.
-> Reportarla aparte: "se eliminaron 340 palabras de encabezados de página repetidos".
+## Normalización antes del conteo
 
-Artefactos típicos de PDF y cómo tratarlos:
+Guardar texto bruto y normalizado por separado, con registro de cambios y hashes.
+Comprobar contra páginas: orden de columnas, encabezados/pies, notas, saltos de
+línea, ligaduras, guiones de partición. No borrar números sueltos sin saber si son
+paginación, dato, llamada o fórmula. No unir automáticamente un guion ambiguo.
 
-| Artefacto | Tratamiento |
-|---|---|
-| Palabras partidas por guion al final de línea (`cons-\ntructivismo`) | Unir. Cuidado con guiones legítimos (`teórico-práctico`): unir solo si el resultado es una palabra del idioma |
-| Encabezados y pies de página repetidos en cada página | Eliminar. Se detectan porque se repiten idénticos cada N líneas |
-| Números de página sueltos entre párrafos | Eliminar |
-| Saltos de línea dentro de un mismo párrafo | Unir en un párrafo continuo; conservar el salto entre párrafos |
-| Notas al pie insertadas en medio del cuerpo | Mover al final de la sección o del documento, en el orden en que aparecen |
-| Texto en dos columnas leído en orden equivocado | Reordenar a orden de lectura. Si no se puede reconstruir con certeza, avisar y no comprimir esa sección |
-| Ligaduras rotas (`ﬁ`, `ﬂ`) y comillas mal codificadas | Normalizar a caracteres estándar |
-| Marcas de agua y sellos repetidos | Eliminar |
+Mantener figuras, tablas, fórmulas y sus llamadas mediante la capacidad documental;
+el extractor incluido solo produce texto de disposición, no un documento académico
+reconstruido. Si esa estructura no puede recuperarse, preservar la fuente afectada
+y explicar la limitación antes de entregar.
 
-## Verificación antes de comprimir
+El conteo de reducción usa el texto normalizado aprobado, no encabezados repetidos
+ni errores del OCR. Informar por separado la limpieza que cambió el conteo.
 
-- El texto extraído cubre todas las páginas (comparar cantidad de secciones/capítulos con el índice si lo hay)
-- No hay bloques de caracteres ilegibles ni secuencias sin sentido
-- Las tablas mantienen su estructura o, si se aplanaron, están marcadas como tal
-- El conteo de palabras es plausible para la extensión del documento
+## Fuentes del diseño
 
-Si algo de esto falla, avisar al usuario e indicar qué parte quedó dudosa. Mejor comprimir un documento parcial explícitamente delimitado que uno corrupto en silencio.
+- [Tesseract: calidad, resolución e inclinación](https://tesseract-ocr.github.io/tessdoc/ImproveQuality.html).
+- [Tesseract: línea de comandos e idiomas](https://tesseract-ocr.github.io/tessdoc/Command-Line-Usage.html).
+- [Modelos tessdata_fast](https://tesseract-ocr.github.io/tessdoc/Data-Files-in-tessdata_fast.html): opción ligera; no certifica exactitud del documento concreto.

@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "source_sha256": "db85a2feef81e106e8d8c8d0d3fba165c0c131a55c61d105c1b7c729bb5940c0",
+  "output_sha256": "1495454090757b97ade735a5a814e2be07ebffc322996a4a234692942b9f6665",
+  "plan_sha256": "8f8e7dad4e320d0b0ac27eaca3c1c9d5cf0285919caf90821a11c9e935350759",
+  "provenance": "verified_anchored_edits",
+  "semantic_status": "reviewed",
+  "changed_blocks": [
+    "b00005",
+    "b00007",
+    "b00011",
+    "b00017",
+    "b00023"
+  ],
+  "edit_count": 11,
+  "repair_count": 3,
+  "original_words": 585,
+  "compressed_words": 531,
+  "retained_percent": 90.77,
+  "review_method": "agent_comparison",
+  "reviewer": "Codex: comparación directa del fixture y candidato",
+  "review_sha256": "c36771dd998786b9bdec733266bd8f064930d94de0c4216df26eec962a8015bc",
+  "limitations": [
+    "Ejemplo académico sintético del repositorio; revisión realizada por el mismo agente, no un estudio de comprensión humana."
+  ],
+  "assurance": "Provenance checked mechanically; meaning and comprehension assessed by the named reviewer, not proven.",
+  "constraint_status": "not_requested",
+  "target_retained_percent": null,
+  "output_path": "docs/examples/academic/chapter.md",
+  "status": "completed"
+}

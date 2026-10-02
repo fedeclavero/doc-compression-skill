@@ -1,83 +1,56 @@
-# Entrega del texto comprimido
+# Documento final y entrega
 
-## Dos modos
+Entregar el formato pedido. Sin especificación, usar PDF de lectura más fuente
+editable para documentos extensos; para un texto corto pegado en chat, responder
+con el texto y ofrecer archivo solo cuando aporte utilidad.
 
-### Modo lectura — por defecto
+## Generación
 
-Pensado para estudiar, releer y anotar. El documento comprimido debe **ocupar menos** que el original.
+```bash
+python3 <skill-dir>/scripts/render_document.py resultado.md --output resultado.pdf
+```
 
-- Página: A4 o Carta, según el original.
-- Márgenes: 2 – 2,5 cm.
-- Fuente: serif legible (Times New Roman, Georgia, Charter) o sans (Inter, Source Sans), 11–12 pt.
-- Interlineado: **1,15**.
-- Alineación: izquierda.
-- Sin sangría de primera línea; separación entre párrafos de ~6 pt.
-- Números de página abajo o arriba a la derecha.
-- Jerarquía de títulos claramente diferenciada por tamaño y peso.
+El renderizador incluido usa HTML conservador y LibreOffice local, sin descargar
+recursos remotos. Tiene un subconjunto explícito de Markdown; no es un maquetador
+académico universal. Consultar `--help`. Para estructuras no soportadas, figuras,
+matemática, índices o un DOCX pedido, usar una capacidad documental instalada.
 
-Entregar además el `.md` fuente junto al PDF, para que el usuario pueda editarlo o re-comprimirlo.
+`--strict-format` evita presentar Markdown como sustituto de un PDF obligatorio.
+Si PDF era solo el formato predeterminado y falla, entregar la fuente íntegra y
+explicar la limitación. Si ya existe ese `.md`, enlazar el validado; no sobrescribirlo
+ni crear copias innecesarias para cumplir un fallback. El fallo de conversión no
+invalida la compresión verificada, pero sí deja pendiente el formato solicitado.
 
-### Modo APA 7
+## Diseño legible
 
-Solo si el usuario lo pide explícitamente, o dice "para entregar", "formato académico", "para la facultad".
+Cuerpo de 11–12 pt, interlineado cercano a 1,15, márgenes cómodos, títulos con
+jerarquía visible. Mantener suficientes espacios para leer y anotar. Menos palabras
+no garantiza menos páginas si cambia la maquetación; no prometerlo sin medir.
 
-- Página: Carta por defecto; A4 si el original lo usa o el usuario lo pide.
-- Márgenes: 2,54 cm / 1 pulgada en los cuatro lados.
-- Fuente: Times New Roman 12 pt (o equivalente académico si no está disponible).
-- Interlineado: **doble** en el cuerpo; conservar espaciados especiales en tablas, código y fórmulas.
-- Alineación: izquierda, sin justificar.
-- Sangría: primera línea 1,27 cm, salvo títulos, listas, tablas y bloques especiales.
-- Número de página arriba a la derecha.
+APA únicamente si se pide expresamente. “Para estudiar” o “para la facultad” no
+implica APA. Para APA utilizar capacidad documental y requisitos concretos, sin
+inventar portada, autor, institución o referencias. El renderizador básico no
+certifica APA completo.
 
-Jerarquía APA:
+## Verificación del archivo
 
-| Nivel | Formato |
-|---|---|
-| Título principal | Centrado, negrita |
-| Nivel 1 | Centrado, negrita |
-| Nivel 2 | Izquierda, negrita |
-| Nivel 3 | Izquierda, negrita cursiva |
-| Cuerpo | Regular 12 pt, doble espacio |
+- Existe, abre y contiene todas las secciones en orden.
+- Recuperar texto del render y compararlo con el contenido visible previsto.
+  Conservar signos, números, unidades, citas y operadores, no solo palabras.
+- Inspeccionar visualmente páginas representativas, la última y todas las que
+  contienen tablas, fórmulas, figuras, notas o cortes dudosos. Corregir desbordes,
+  texto cortado, fuentes faltantes y títulos huérfanos.
+- Preservar activos y referencias cruzadas; regenerar índice/numeración cuando
+  corresponda. El cotejo de texto no comprueba por sí solo estas relaciones.
+- No anunciar verificación visual si no se realizó. Usar una salida legible
+  alternativa o informar la comprobación pendiente.
 
-> [!WARNING]
-> APA usa doble espacio: el PDF resultante puede tener **más páginas que el original** aunque
-> tenga 30% menos palabras. Si el usuario pidió APA y el motivo era "que quede más manejable
-> para estudiar", avisarle del trade-off y ofrecer modo lectura.
+## Comunicación
 
-## Reglas comunes a los dos modos
+Un enlace al resultado, palabras antes/después o reducción real y limitaciones
+materiales. En lotes, una línea por archivo con estado y enlace. Omitir detalles
+internos cuando no cambian el uso del documento. `.audit.json`, planes y revisiones
+quedan como trazabilidad disponible; no son formularios para el usuario.
 
-- Preservar la jerarquía de títulos del original. No inventar títulos ni fusionar secciones.
-- Si el original no tiene jerarquía explícita, inferir solo marcadores estructurales evidentes. No crear estructura nueva para "mejorar" el documento.
-- Citas textuales, tablas, fórmulas, código, advertencias y pasos numerados: verbatim.
-- Lista de referencias/bibliografía: verbatim, salvo pedido explícito de normalización.
-- **No agregar** portada, abstract, autor, institución, fecha ni bibliografía si no estaban en el original o el usuario no los pidió.
-
-## Escalera de generación
-
-Probar en orden y parar en la primera que funcione:
-
-1. Skill de documentos/PDF instalada en el entorno
-2. `pandoc` → PDF (con `--pdf-engine=weasyprint`, `xelatex` o `wkhtmltopdf`, el que esté)
-3. HTML + CSS impreso a PDF (WeasyPrint, Playwright, wkhtmltopdf)
-4. DOCX generado (`python-docx`) y convertido con LibreOffice (`soffice --convert-to pdf`)
-5. ReportLab
-6. **Fallback: entregar el `.md`** y avisar
-
-> [!IMPORTANT]
-> Nunca abortar la compresión porque no se pudo generar el PDF. El entregable es el texto
-> comprimido; el PDF es el envase. Si no hay toolchain, entregar Markdown y decirlo:
->
-> > No encontré ninguna herramienta de generación de PDF en este entorno, así que te dejo el
-> > archivo en Markdown (`capitulo3_comprimido.md`). Si querés el PDF, puedo instalar una
-> > herramienta de conversión — decime y lo configuro.
-
-Si la generación requiere un archivo intermedio (Markdown, HTML, DOCX), crearlo con el mismo nombre base y no presentarlo como entrega principal, salvo que el usuario pida una versión editable.
-
-## Validación antes de entregar
-
-- El archivo existe y no está vacío.
-- El texto comprimido aparece completo (última sección incluida).
-- Títulos, subtítulos y cuerpo se distinguen visualmente.
-- El conteo de palabras coincide con el reporte de `fidelity_check.py`.
-- No se sobrescribió el original.
-- Si ya existía un `_comprimido`, se usó un nombre nuevo y se aclaró cuál es cuál.
+Conservar el nombre original y añadir `_comprimido`. Ante colisión, añadir `_2`,
+`_3`, etc. Un reporte técnico no debe insertarse en la prosa del autor.
