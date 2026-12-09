@@ -1,0 +1,38 @@
+# DocPress (`cli-anything-docpress`)
+
+> Adaptive extractive document compression CLI and AI agent skill backed by a deterministic Rust engine (`docpress-core`). Built with the CLI-Anything methodology for Claude Code, Codex, Antigravity, Cursor, and OpenCode. Zero API keys required: the calling coding agent is always the brain.
+
+## What DocPress Does
+
+DocPress shortens textbooks, academic papers, chapters, manuals, and general reading material the way humans study: reading each page in context, highlighting essential clauses, pruning decorative adjectives and rhetorical filler, and preserving natural coherence through bounded micro-glue repairs (micro-connectors, agreement, capitalization, punctuation, and local antecedents) without paraphrasing.
+
+- **Engine**: Rust (`core-rs/`, binary `docpress-core`) — Unicode scalar-exact offsets, SHA-256 provenance, structural invariants.
+- **CLI Harness**: Python Click CLI (`agent-harness/`, binary `cli-anything-docpress`) — PEP 420 namespace package, `--json`, `ReplSkin` interactive REPL, locked atomic JSON sessions (`fcntl.flock`), auto-save + `--dry-run`, undo/redo, `preview-bundle/v1`.
+- **Supported Inputs (6)**: PDF (with Poppler `pdftohtml -xml` typography/layout/image extraction + optional OCR), DOCX (native Rust ZIP+XML), EPUB (native Rust ZIP+XML), HTML, Markdown, Plain Text.
+- **Supported Outputs (4)**: PDF (default, preserving source PDF fonts, sizes, colors, margins, images, tables, and boxes via `--style original`), HTML, Markdown, DOCX.
+- **Visual Styles (3)**: `original` (default), `apa` (APA 7th edition), `clean`.
+- **Study & Audit Modes (3)**: `compressed` (default), `highlighted` (original text with kept spans highlighted and pruned words struck through), `side-by-side`.
+- **Compression Control**: Always adaptive by default; dense passages remain intact. Optional `--target <pct>` and `--max-words <N>` are honored only when explicitly requested and never force semantic loss.
+
+## Quick Install
+
+```bash
+# Install agent skill
+npx skills add fedeclavero/doc-compression-skill --skill cli-anything-docpress
+
+# Build Rust backend
+cd core-rs && cargo build --release
+ln -sf "$(pwd)/target/release/docpress-core" ~/.local/bin/docpress-core
+
+# Install CLI-Anything harness
+cd ../agent-harness && pip install -e .
+```
+
+## Key Files
+
+- [README.md](README.md): Full English documentation, architecture, comparison table, CLI workflow, and FAQ.
+- [README.es.md](README.es.md): Full Spanish documentation.
+- [skills/cli-anything-docpress/SKILL.md](skills/cli-anything-docpress/SKILL.md): Self-contained AI agent skill definition.
+- [agent-harness/DOCPRESS.md](agent-harness/DOCPRESS.md): Architecture specification and agent SOP.
+- [agent-harness/cli_anything/docpress/tests/TEST.md](agent-harness/cli_anything/docpress/tests/TEST.md): Full test plan and verified test results (27/27 passing).
+- [CHANGELOG.md](CHANGELOG.md): Release history from v1.0.0 through v5.0.0.

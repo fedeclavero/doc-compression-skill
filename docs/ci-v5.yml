@@ -1,0 +1,54 @@
+name: CI — Rust Core & CLI-Anything Harness
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install system PDF and DOCX engines
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y poppler-utils libreoffice-writer libreoffice-core fonts-dejavu-core fonts-liberation
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Run Rust tests and build docpress-core release binary
+        working-directory: core-rs
+        run: |
+          cargo test
+          cargo build --release
+          mkdir -p "$HOME/.local/bin"
+          ln -sf "$(pwd)/target/release/docpress-core" "$HOME/.local/bin/docpress-core"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install cli-anything-docpress harness
+        working-directory: agent-harness
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e . pytest
+
+      - name: Verify installed CLI and run unit + E2E + subprocess test suite
+        working-directory: agent-harness
+        env:
+          CLI_ANYTHING_FORCE_INSTALLED: "1"
+        run: |
+          which docpress-core
+          which cli-anything-docpress
+          cli-anything-docpress --json project capabilities
+          pytest cli_anything/docpress/tests/test_core.py -v
+          if command -v google-chrome >/dev/null || command -v chromium >/dev/null; then
+            pytest cli_anything/docpress/tests/test_full_e2e.py -v -s
+          else
+            pytest cli_anything/docpress/tests/test_full_e2e.py -k "not multipage_styled_pdf" -v -s
+          fi

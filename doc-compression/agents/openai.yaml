@@ -1,6 +1,0 @@
-interface:
-  display_name: "Doc Compression"
-  short_description: "Shorten documents with traceable, reviewed edits"
-  default_prompt: "Use $doc-compression to shorten this document without paraphrasing and deliver a reviewed result."
-policy:
-  allow_implicit_invocation: true

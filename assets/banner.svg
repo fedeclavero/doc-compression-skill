@@ -1,13 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-labelledby="title desc">
-  <title id="title">Doc Compression</title>
-  <desc id="desc">Adaptive extractive text compression. Author's words, traceable edits, reviewed meaning.</desc>
+  <title id="title">DocPress (cli-anything-docpress)</title>
+  <desc id="desc">Adaptive extractive document compression CLI for AI coding agents. Rust engine, natural micro-glue cohesion, source-style PDF preservation, zero API keys.</desc>
   <rect width="1200" height="300" rx="20" fill="#f5f2e9"/>
   <rect x="42" y="42" width="6" height="216" rx="3" fill="#247c68"/>
   <g fill="#182e29" font-family="Georgia,serif">
-    <text x="78" y="111" font-size="53" font-weight="bold">Doc Compression</text>
-    <text x="80" y="159" font-size="25">Adaptive extractive text compression</text>
+    <text x="78" y="106" font-size="52" font-weight="bold">DocPress</text>
+    <text x="80" y="152" font-size="23">cli-anything-docpress · Adaptive Extractive Document Compression</text>
   </g>
-  <text x="80" y="218" fill="#49635b" font-family="Arial,sans-serif" font-size="18">Author’s words · Traceable edits · Reviewed meaning</text>
+  <text x="80" y="198" fill="#49635b" font-family="Arial,sans-serif" font-size="17">Rust docpress-core · Highlight-First &amp; Micro-Glue Cohesion · Original PDF Style</text>
+  <text x="80" y="232" fill="#247c68" font-family="monospace" font-size="15">Zero API Keys · Claude Code · Codex · Antigravity · Cursor · OpenCode</text>
   <g transform="translate(884 46)">
     <rect width="248" height="208" rx="12" fill="#ffffff" stroke="#d9dfd7"/>
     <path d="M28 34H190M28 57H212M28 80H176" stroke="#a5b5ab" stroke-width="8" stroke-linecap="round"/>

@@ -1,104 +1,157 @@
-# Doc Compression — compresión textual extractiva adaptativa
+<p align="center">
+  <img src="assets/banner.svg" alt="DocPress (cli-anything-docpress) — CLI en Rust para compresión extractiva adaptativa de documentos con agentes de IA" width="100%" />
+</p>
 
-![Doc Compression — compresión textual extractiva adaptativa](assets/banner.svg)
+<p align="center">
+  <a href="README.md">English</a> ·
+  <a href="README.es.md"><strong>Español</strong></a> ·
+  <a href="llms.txt">llms.txt</a> ·
+  <a href="skills/cli-anything-docpress/SKILL.md">Agent SKILL.md</a> ·
+  <a href="agent-harness/DOCPRESS.md">SOP de Arquitectura</a> ·
+  <a href="CHANGELOG.md">Changelog</a>
+</p>
 
-**Acortá documentos eliminando redundancias y conservando las palabras y el orden de los pasajes retenidos.** Una skill para artículos, capítulos, informes y documentación, con selecciones rastreables al original y una revisión semántica separada.
+<p align="center">
+  <img alt="Versión 5.0.0" src="https://img.shields.io/badge/version-5.0.0-247c68?style=flat-square" />
+  <img alt="Motor Rust" src="https://img.shields.io/badge/motor-Rust_docpress--core-dea584?style=flat-square" />
+  <img alt="CLI-Anything" src="https://img.shields.io/badge/CLI--Anything-PEP_420-182e29?style=flat-square" />
+  <img alt="Sin API keys" src="https://img.shields.io/badge/API_keys-cero-0b7a75?style=flat-square" />
+  <img alt="Licencia MIT" src="https://img.shields.io/badge/licencia-MIT-49635b?style=flat-square" />
+</p>
 
-[English](README.md) · **Español** · [Notas de discoverability](docs/discovery.md)
+# DocPress (`cli-anything-docpress`) — Compresión Extractiva Adaptativa de Textos y Libros para Agentes de Código
 
-> **v4.0.0:** compresión adaptativa con recortes rastreables, revisión semántica separada y OCR ligero opcional. Consultá los cambios incompatibles con v3 en el [changelog](CHANGELOG.md).
+**DocPress (`cli-anything-docpress`) es una CLI open-source y skill para agentes de IA construida en Rust (`docpress-core`) bajo la metodología CLI-Anything para acortar libros, PDFs académicos, apuntes y papers sin parafrasear ni perder ideas originales.** En lugar de generar resúmenes abstractivos en tercera persona (*"este libro trata de..."*), DocPress replica cómo estudia una persona: el agente de código lee cada página con contexto, resalta las ideas esenciales, elimina adjetivos decorativos y relleno, mantiene la naturalidad mediante micro-conectores y concordancia acotados, valida el significado con una revisión vinculada por SHA-256 y entrega un **PDF comprimido que conserva las fuentes, tamaños, márgenes, imágenes, tablas y cuadros del PDF original**.
+
+> **Evoluciona y reemplaza a `doc-compression` v4.0.0.** La versión 5.0.0 reemplaza los scripts sueltos en Python por un motor compilado en Rust (`docpress-core`), una CLI con estado y REPL (`cli-anything-docpress`), extracción nativa de DOCX/EPUB, modo **Highlight-First**, micro-conectores de cohesión, glosario entre páginas y preservación fiel del estilo visual del PDF original.
+
+---
+
+## Por qué la compresión extractiva supera al resumen tradicional para estudiar
+
+Cuando le pedís a un LLM común que "resuma" un libro de 100 páginas, reescribe el contenido en viñetas genéricas: pierde definiciones exactas, negaciones críticas (*"no implica causalidad"*), excepciones, cifras con unidades y el hilo argumental del autor.
+
+DocPress aplica **compresión extractiva adaptativa**:
+
+| Capacidad | Resumidor IA tradicional | `doc-compression` v4 (Python) | **DocPress v5 (`cli-anything-docpress`, Rust)** |
+|---|---|---|---|
+| **Enfoque** | Reescritura abstractiva | Borrado literal estricto | **Borrado adaptativo + Highlight-First + micro-conectores y concordancia acotados** |
+| **Motor** | API externa de LLM | Scripts Python con regex | **Rust compilado (`docpress-core`) con offsets Unicode exactos** |
+| **API keys** | Requiere API key externa | Cero (el agente es el cerebro) | **Cero API keys (siempre el agente que invoca la CLI es el cerebro)** |
+| **Formatos de entrada** | Texto / PDF parcial | TXT, MD, PDF texto | **6 formatos: PDF (estilo + imágenes + OCR opcional), DOCX, EPUB, HTML, MD, TXT** |
+| **Formatos de salida** | Markdown / chat | MD, HTML, PDF genérico | **4 formatos: PDF estilo original (por defecto), HTML, MD, DOCX** |
+| **Fidelidad visual** | Ninguna | Serif genérico fijo | **`--style original` replica tipografía, tamaños, colores, márgenes, imágenes y tablas (+ `--style apa` opcional)** |
+| **Modos de lectura/auditoría** | Ninguno | Solo JSON | **3 modos: `compressed`, `highlighted` (resaltado tipo estudio), `side-by-side`** |
+| **Libros de 100+ páginas** | Se trunca / pierde contexto | Manual | **`chunk next` con ventana deslizante + `glossary` entre páginas + sesiones con `undo`/`redo`** |
+| **Pruebas verificadas** | N/A | Unitarias | **27/27 tests OK (3 Rust unit + 24 Python/E2E/subproceso instalado)** |
+
+---
+
+## Principios de diseño
+
+1. **El agente siempre es el cerebro (0 API keys):** Funciona en **Claude Code**, **Codex**, **Antigravity**, **Cursor**, **OpenCode** y cualquier agente con terminal mediante salida `--json` determinista.
+2. **Cohesión natural sin parafrasear:**
+   - Anclaje exacto por subcadena (`--match`) para que el agente no tenga que contar offsets a mano.
+   - Modo **Highlight-First** (`edit highlight --keep ...`): el agente marca qué fragmentos conservar y Rust compila los recortes y puentes automáticamente.
+   - **Micro-glue acotado (`edit glue`):** permite `connector` (1–4 palabras), `agreement` (1–3 palabras), `capitalization`, `punctuation` y `antecedent` local con un tope por bloque que impide mecánicamente el parafraseo.
+3. **Protección en dos niveles:**
+   - **Protección dura (inmutable):** citas textuales, referencias `(Autor, 2021)`, números con unidades (`30.5 kJ/mol`, `42%`), fórmulas, código, enlaces, títulos, tablas, figuras/imágenes, cuadros y bibliografía.
+   - **Cuantificadores de cautela (`caution_spans`):** negaciones y matices lógicos (`no`, `nunca`, `sin`, `solo`, `excepto`, `siempre`, etc.) se auditan en `caution_touches` para poder podar muletillas como *"sin lugar a dudas"* con justificación explícita sin borrar nunca una restricción lógica real.
+4. **Siempre adaptativo por defecto:** Sin perfiles rígidos (`light`/`dense`). Un pasaje denso puede conservarse intacto; uno verboso se comprime de forma natural. `--target` o `--max-words` solo se aplican si el usuario los pide explícitamente y nunca fuerzan pérdida de sentido.
+5. **Salida PDF fiel al original por defecto:** Extrae un `style_manifest.json` del PDF/DOCX fuente y renderiza el PDF comprimido con CSS Paged Media (`@page`) mediante Chrome headless (con fallback LibreOffice) verificado programáticamente (`%PDF-`, `pdfinfo`, `pdftotext`). Si el usuario lo solicita (o se recomienda), soporta `--style apa` (APA 7ª edición) o `--style clean`.
+
+---
 
 ## Instalación
 
-Necesitás Node.js/npm para ejecutar Skills CLI, un agente que cargue `SKILL.md` y Python **3.10 o posterior** para los scripts del núcleo, que usan únicamente la biblioteca estándar de Python. Extracción, OCR y generación de PDF tienen requisitos de herramientas separados; el OCR es opcional.
+### 1. Instalar la skill para agentes (`skills.sh`)
 
 ```bash
-# Inspeccionar las skills disponibles sin instalarlas
-npx skills add fedeclavero/doc-compression-skill --list
-
-# Instalar la skill indicada siguiendo las opciones de agente y alcance del CLI
-npx skills add fedeclavero/doc-compression-skill --skill doc-compression
+npx skills add fedeclavero/doc-compression-skill --skill cli-anything-docpress
 ```
 
-Para usar este checkout local, ejecutá desde la raíz del repositorio:
+### 2. Compilar e instalar el motor Rust (`docpress-core`)
+
+Requiere Rust (`cargo`), `poppler-utils` (`pdfinfo`, `pdftohtml`, `pdftotext`, `pdftoppm`) y Google Chrome / Chromium o LibreOffice:
 
 ```bash
-npx skills add . --skill doc-compression
+git clone https://github.com/fedeclavero/doc-compression-skill.git
+cd doc-compression-skill/core-rs
+cargo build --release
+mkdir -p ~/.local/bin
+ln -sf "$(pwd)/target/release/docpress-core" ~/.local/bin/docpress-core
 ```
 
-El listado remoto se verificó el 2026-10-01. Consultá las [opciones oficiales del CLI](https://github.com/vercel-labs/skills). La instalación no incluye un modelo de IA ni todos los conversores de documentos.
-
-## Probala
-
-Adjuntá un documento o indicá su ruta local:
-
-> Usá doc-compression para acortar capitulo.md eliminando repeticiones. Conservá definiciones, citas y matices. Revisá cada fragmento identificado e informá la reducción real, sin forzar un porcentaje.
-
-> Comprimí informe.pdf por eliminación. Intentá primero la extracción nativa y usá OCR opcional solo donde haga falta. Entregá Markdown y PDF si hay un generador disponible; indicá las incertidumbres de extracción.
-
-> Shorten this chapter without rewriting. Preserve quotations, factual data and qualifications; review meaning and report the actual reduction.
-
-## Cómo funciona v4
-
-1. **Extraer y revisar.** Primero se intenta extraer el texto nativo. Se comprueban cobertura y orden de lectura; cuando hace falta y está disponible, se utiliza OCR ligero y adaptativo.
-2. **Identificar fragmentos.** Se divide el original en fragmentos rastreables para vincular las selecciones con su ubicación de origen.
-3. **Elegir recortes adaptativamente.** Se evalúa la redundancia de cada fragmento dentro del argumento. Los pasajes densos pueden quedar intactos. No hay un ratio obligatorio por defecto.
-4. **Validar procedencia y estructura.** Los scripts comprueban las selecciones y las restricciones estructurales que implementan, con preservación estricta de citas, tablas, código y cada aparición numérica. Los conteos describen el resultado; no fijan una cuota de eliminación.
-5. **Revisar el significado.** El agente contrasta negaciones, matices, dependencias, evidencia y continuidad con el original. La revisión abarca cada bloque y la comprensión, y queda vinculada mediante hashes a los artefactos revisados. Una validación mecánica no certifica la conservación del significado.
-6. **Entregar e informar.** Se entrega el texto comprimido con los conteos reales, los resultados de validación y los problemas de extracción o semántica pendientes.
-
-Una extensión solicitada se evalúa contra el contenido. Si cumplirla exige perder significado necesario, se explica la limitación en lugar de seguir recortando silenciosamente.
-
-## Ejemplo breve
-
-Texto ilustrativo, no un benchmark:
-
-**Original**
-
-> La muestra contiene 24 observaciones. El análisis es preliminar. El análisis es preliminar. El resultado podría reflejar un error de muestreo; no establece causalidad.
-
-**Comprimido**
-
-> La muestra contiene 24 observaciones. El análisis es preliminar. El resultado podría reflejar un error de muestreo; no establece causalidad.
-
-Se elimina la oración duplicada sin números y se mantienen la única aparición numérica, la incertidumbre y la negación. Borrar «no» también podría producir una selección ordenada, pero cambiaría la conclusión: por eso se separan procedencia y revisión semántica.
-
-## Formatos y requisitos
-
-| Material | Tratamiento |
-| --- | --- |
-| Markdown / texto plano | Trabajo directo sobre el texto y su estructura. |
-| PDF con texto utilizable | Extracción nativa primero; revisar cobertura de páginas y orden de lectura. |
-| PDF escaneado o mixto | Tesseract opcional en las páginas que lo necesiten, según herramientas e idiomas instalados. Los errores de OCR requieren revisión. |
-| DOCX, EPUB, HTML, PPTX y otros | Skills/capacidades adicionales de lectura ya instaladas; estos lectores no vienen incluidos. |
-| Salida | Markdown como alternativa. El generador PDF admite un subconjunto de funciones del documento; su verificación visual sigue pendiente. Otros formatos dependen de las capacidades instaladas. |
-
-La skill reduce **la extensión del texto**, no el peso del PDF. No promete una reducción fija, un abstract parafraseado, equivalencia semántica automática ni OCR infalible. Citas, definiciones, datos, títulos y otros contenidos protegidos requieren comprobaciones estructurales y revisión contextual.
-
-## CLI del núcleo y pruebas rápidas
-
-Desde la raíz del repositorio:
+### 3. Instalar la CLI (`cli-anything-docpress`)
 
 ```bash
-python3 doc-compression/scripts/compress.py --help
-python3 -m unittest discover -s tests -v
+cd ../agent-harness
+pip install -e .
+cli-anything-docpress --json project capabilities
 ```
 
-El flujo del núcleo usa `prepare`, `apply`, `review-template` y `finalize`. Ejecutá cada subcomando con `--help` para consultar sus argumentos. El agente selecciona los fragmentos de origen y completa la revisión por bloques y de comprensión; los scripts construyen y validan los artefactos. Los hashes vinculan la revisión con el contenido revisado, sin garantizar automáticamente su significado.
+---
 
-## Inspeccionar la skill
+## Flujo de uso rápido
 
-- [Instrucciones del flujo](doc-compression/SKILL.md)
-- [Scripts de validación](doc-compression/scripts/)
-- [Guía de extracción](doc-compression/references/extraction.md)
-- [Guía de evaluación](doc-compression/evals/README.md)
-- [Baseline, fuentes y propuesta de metadata de GitHub](docs/discovery.md)
+```bash
+# 1. Ingestar PDF, DOCX, EPUB, HTML, Markdown o TXT
+cli-anything-docpress --json project init capitulo.pdf -o capitulo.json
 
-La compatibilidad depende de que el agente siga el flujo, lea archivos y ejecute las herramientas necesarias. Un listado correcto del CLI no equivale a una prueba integral de compatibilidad.
+# 2. Leer por bloques/páginas con contexto deslizante y glosario activo
+cli-anything-docpress --json --project capitulo.json chunk next --max-words 1200 --context 1
 
+# 3. Registrar conceptos clave para mantener continuidad en libros largos
+cli-anything-docpress --json --project capitulo.json glossary add \
+  --term "ATP" \
+  --definition "Moneda energética celular (su hidrólisis libera 30.5 kJ/mol)" \
+  --page 1
 
-## Ejemplo verificado
+# 4. Comprimir adaptativamente (borrado + micro-conectores o Highlight-First)
+cli-anything-docpress --json --project capitulo.json edit delete \
+  --block b00003 \
+  --match "En primer lugar, cabe señalar que, sin lugar a dudas, " \
+  --reason "Fórmula introductoria ornamental sin aporte sustantivo" \
+  --qualifier-justification "'sin lugar a dudas' es muletilla enfática, no negación lógica"
 
-El fixture académico pasó de **585 a 531 palabras** (9,23%), sin un cupo forzado. [PDF y artefactos rastreables](docs/examples/academic/README.md) · [Alcance y límites de validación](docs/validation-v4.md). Es un ejemplo revisado, no un benchmark universal de compresión.
+cli-anything-docpress --json --project capitulo.json edit glue \
+  --block b00003 \
+  --kind connector \
+  --match "Sin embargo, a pesar de todo lo anterior," \
+  --replacement "Sin embargo," \
+  --reason "Micro-conector natural manteniendo contraste"
 
-[Licencia MIT](LICENSE) · [Historial de cambios](CHANGELOG.md)
+# 5. Revisar diff y validar revisión semántica vinculada por SHA-256
+cli-anything-docpress --json --project capitulo.json edit diff
+cli-anything-docpress --json --project capitulo.json review template -o review.json
+cli-anything-docpress --json --project capitulo.json review submit review.json
+
+# 6. Exportar PDF preservando el estilo original del documento (por defecto)
+cli-anything-docpress --json --project capitulo.json export render capitulo_estudio.pdf
+
+# Opcionales: formato APA 7ª edición o vista original resaltada para auditar recortes
+cli-anything-docpress --json --project capitulo.json export render capitulo_apa.pdf --style apa
+cli-anything-docpress --json --project capitulo.json export render capitulo_resaltado.pdf --mode highlighted
+```
+
+---
+
+## Preguntas frecuentes (FAQ)
+
+### ¿En qué se diferencia de pedirle a una IA que "resuma este PDF"?
+Un resumen tradicional reescribe el texto en tercera persona y pierde matices, definiciones exactas, citas, tablas e imágenes. DocPress aplica compresión extractiva adaptativa: conserva las ideas y el orden del autor, elimina solo ruido y adornos con trazabilidad SHA-256, mantiene la cohesión natural con micro-conectores acotados y entrega un PDF con la estética del archivo original.
+
+### ¿Necesita API keys de OpenAI, Anthropic o Gemini?
+No. Usa **cero API keys**. El agente de código que invoca `cli-anything-docpress` actúa siempre como cerebro; el motor Rust `docpress-core` ejecuta la extracción, validaciones de integridad, diffs y renderizado PDF localmente.
+
+### ¿Conserva fuentes, tamaños, imágenes, cuadros y tablas del PDF original?
+Sí. Por defecto (`--style original`), extrae un `style_manifest.json` del PDF/DOCX fuente y genera el PDF final replicando página, márgenes, familias tipográficas, tamaños, colores, tablas, cuadros e imágenes en su posición original. Si necesitás otro formato, podés elegir explícitamente `--style apa` o `--style clean`.
+
+### ¿Cómo maneja libros de más de 100 páginas?
+Mediante sesiones persistentes con bloqueo atómico (`fcntl.flock`), lectura incremental (`chunk next --max-words 1200 --context 1`) con contexto anterior/siguiente y un `glossary` acumulado entre páginas para no perder términos definidos en capítulos previos.
+
+---
+
+## Licencia
+
+Licencia MIT — ver [LICENSE](LICENSE). Desarrollado en Rust y siguiendo la metodología [CLI-Anything](https://github.com/HKUDS/CLI-Anything).

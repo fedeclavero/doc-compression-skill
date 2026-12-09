@@ -2,6 +2,31 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
+## [5.0.0] — 2026-12-09
+
+Evolución mayor: `doc-compression` pasa a ser **DocPress (`cli-anything-docpress`)**, una CLI completa estilo CLI-Anything respaldada por un motor compilado en **Rust (`docpress-core`)**, con preservación del estilo visual original en PDF, micro-conectores de cohesión natural y soporte multi-formato.
+
+### Cambios incompatibles
+
+- La skill `doc-compression` (scripts Python sueltos) es reemplazada por la skill canónica `skills/cli-anything-docpress/SKILL.md` y el paquete CLI-Anything `cli-anything-docpress` (PEP 420 `cli_anything.docpress`).
+- El motor de extracción, parseo, aplicación de ediciones, validación de revisión y renderizado pasa al binario nativo Rust `docpress-core` (`core-rs/`).
+- El formato de salida predeterminado pasa a ser **PDF preservando el estilo original del documento fuente** (`--style original`), con `--style apa` y `--style clean` como opciones explícitas.
+
+### Añadido
+
+- **Motor Rust `docpress-core` (`core-rs/`):**
+  - Extracción multi-formato: **PDF** (vía `pdfinfo` + `pdftohtml -xml` con inferencia de `StyleManifest`: tamaño de página, márgenes, tipografías, tamaños, colores, limpieza de encabezados/pies repetidos y extracción de imágenes a `assets/` + `--ocr` opcional), **DOCX** y **EPUB** nativos en Rust (ZIP + `quick-xml`), **HTML**, **MD** y **TXT**.
+  - Anclaje exacto por subcadena (`--match` + `--occurrence`) resuelto a offsets escalares Unicode en Rust.
+  - Modo **Highlight-First** (`edit highlight --keep ... --bridge ...`) que compila fragmentos resaltados en planes de recorte canónicos.
+  - **Micro-glue de cohesión acotado** (`connector` 1–4 palabras, `agreement` 1–3 palabras, `capitalization`, `punctuation`, `antecedent`) con presupuesto por bloque anti-paráfrasis.
+  - Protección en dos niveles: `hard_protected_spans` (inmutables) y `caution_spans` (negaciones/cuantificadores auditados en `caution_touches` con `--qualifier-justification`).
+  - Lectura incremental para libros largos (`chunk next`, `chunk read --page`) con ventana de contexto y cruce automático con el glosario de conceptos (`glossary`).
+  - Renderizado PDF por defecto vía CSS Paged Media (`@page`) + Google Chrome headless (con fallback LibreOffice) y verificación programática (`%PDF-`, `pdfinfo`, `pdftotext`); modos `compressed`, `highlighted` y `side-by-side`; formatos `pdf`, `html`, `md` y `docx`.
+- **Harness CLI-Anything (`agent-harness/`):**
+  - Click CLI con `--json`, REPL interactivo por defecto (`ReplSkin`), sesiones atómicas bloqueadas (`fcntl.flock`), auto-save en one-shot + `--dry-run`, `session undo`/`redo`/`history` y productor `preview-bundle/v1` (`preview recipes|capture|diff|latest`).
+  - Suite completa de pruebas (3 tests unitarios en Rust + 24 tests Python/E2E/subproceso con `CLI_ANYTHING_FORCE_INSTALLED=1`), plan y resultados en `TEST.md`.
+- **SEO & GEO del repositorio:** `README.md` y `README.es.md` optimizados (answer-first, tabla comparativa, métricas verificadas, FAQ), `llms.txt`, banner SVG actualizado y workflow CI en GitHub Actions para Rust + Python.
+
 ## [4.0.0] — 2026-10-01
 
 Actualización mayor: compresión extractiva adaptativa, edición por fragmentos

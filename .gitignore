@@ -1,32 +1,21 @@
-# OS
-.DS_Store
-Thumbs.db
-desktop.ini
+# Rust build artifacts
+core-rs/target/
 
-# IDE
-.vscode/
-.idea/
-*.swp
-*.swo
-
-# Node
-node_modules/
-
-# Python
+# Python virtualenvs, bytecode, packaging, tests
+.venv/
 __pycache__/
 *.py[cod]
 *.egg-info/
-.venv/
-venv/
 .pytest_cache/
-.ruff_cache/
+dist/
+build/
 
-# Salidas de trabajo de la skill
-*_comprimido.*
-_estado.md
-outputs/
-
-# Local compression runs and extraction artifacts
-.compression-work/
+# DocPress runtime workspaces & preview bundles
+*.docpress/
+.cli-anything/
 *.audit.json
-*.manifest.json
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.swp
