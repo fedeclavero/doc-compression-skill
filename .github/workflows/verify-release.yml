@@ -38,12 +38,17 @@ jobs:
           Set-Location $work
           Copy-Item "$dir\example\*" .
           docpress setup
-          $OutputEncoding = [System.Text.UTF8Encoding]::new($false)
-          '{"source":"chapter.md"}' | cli-craft app run --manifest docpress.json --command init --stdin --json
+          $global:OutputEncoding = [System.Text.UTF8Encoding]::new($false)
+          $OutputEncoding = $global:OutputEncoding
+          [Console]::InputEncoding = $OutputEncoding
+          [Console]::OutputEncoding = $OutputEncoding
+          '{"source":"chapter.md"}' | cli-craft app run --manifest docpress.json --command init --stdin --dry-run --json
+          Write-Host "Standard input exit $LASTEXITCODE"
+          cli-craft --% app run --manifest docpress.json --command init --params "{\"source\":\"chapter.md\"}" --json
           if ($LASTEXITCODE -ne 0) { throw "Agent setup failed" }
           docpress apply --plan plan.json
           docpress review-submit --review review.json
-          '{"output":"edited.pdf"}' | cli-craft app run --manifest docpress.json --command export-pdf --stdin --json
+          cli-craft --% app run --manifest docpress.json --command export-pdf --params "{\"output\":\"edited.pdf\"}" --json
           if ($LASTEXITCODE -ne 0) { throw "Agent PDF export failed" }
           $audit = Get-Content -Raw edited.pdf.audit.json | ConvertFrom-Json
           if ($audit.report.compressed_words -ne 9) { throw "Unexpected edit" }
