@@ -1,0 +1,44 @@
+name: Verify public Windows download
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  first-run:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Download and verify the published archive in Windows PowerShell
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $dir = Join-Path $env:LOCALAPPDATA 'DocPress\6.0.0'
+          $base = 'https://github.com/fedeclavero/doc-compression-skill/releases/download/v6.0.0'
+          $zip = Join-Path $env:TEMP ("DocPress-" + [guid]::NewGuid() + ".zip")
+          Invoke-WebRequest "$base/DocPress-Windows-x64.zip" -UseBasicParsing -OutFile $zip
+          $sum = Invoke-RestMethod "$base/SHA256SUMS.txt"
+          if ((Get-FileHash $zip -Algorithm SHA256).Hash -ne ($sum.Trim() -split '\s+')[0]) { throw 'Checksum mismatch' }
+          Expand-Archive -LiteralPath $zip -DestinationPath $dir
+          if ((Get-FileHash "$dir\SKILL.md").Hash -ne (Get-FileHash "skills/docpress/SKILL.md").Hash) { throw 'Unexpected skill contents' }
+          $env:Path = "$dir;$env:SystemRoot\System32"
+          & "$dir\docpress.exe" --version
+          & "$dir\cli-craft.exe" --version
+          & "$dir\Start DocPress.cmd" --test
+          if ($LASTEXITCODE -ne 0) { throw "Sample failed" }
+          $work = Join-Path $env:TEMP "DocPress first run"
+          New-Item -Type Directory -Path $work | Out-Null
+          Set-Location $work
+          Copy-Item "$dir\example\*" .
+          docpress setup
+          '{"source":"chapter.md"}' | cli-craft app run --manifest docpress.json --command init --stdin --json
+          if ($LASTEXITCODE -ne 0) { throw "Agent setup failed" }
+          docpress apply --plan plan.json
+          docpress review-submit --review review.json
+          '{"output":"edited.pdf"}' | cli-craft app run --manifest docpress.json --command export-pdf --stdin --json
+          if ($LASTEXITCODE -ne 0) { throw "Agent PDF export failed" }
+          $audit = Get-Content -Raw edited.pdf.audit.json | ConvertFrom-Json
+          if ($audit.report.compressed_words -ne 9) { throw "Unexpected edit" }

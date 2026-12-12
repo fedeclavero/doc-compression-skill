@@ -1,3 +1,5 @@
+> Historical v5 harness. For DocPress 6, follow [the Cli-craft skill](../skills/docpress/SKILL.md).
+
 # DOCPRESS.md — Architecture & Agent SOP
 
 ## 1. Purpose & Philosophy

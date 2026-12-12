@@ -2,6 +2,15 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
+## [6.0.0] — 2026-12-11
+
+- DocPress usa Cli-craft y un ejecutable nativo con 28 comandos definidos en un manifiesto común.
+- ZIP portátil para Windows x64 con demo, extracción PDF, OCR en español e inglés y exportación DOCX. La exportación PDF usa Edge.
+- La revisión comprueba el porcentaje solicitado. Un encabezado aislado ya no impide avanzar al siguiente bloque.
+- El formato de proyecto cambia. Conservá los proyectos de v5 y consultá la [guía de migración](README.es.md#migración-desde-v5).
+- Guías para agentes, ejemplo reproducible y referencia bilingüe en GitHub Pages.
+
+
 ## [5.0.0] — 2026-12-09
 
 Evolución mayor: `doc-compression` pasa a ser **DocPress (`cli-anything-docpress`)**, una CLI completa estilo CLI-Anything respaldada por un motor compilado en **Rust (`docpress-core`)**, con preservación del estilo visual original en PDF, micro-conectores de cohesión natural y soporte multi-formato.
