@@ -43,7 +43,7 @@ jobs:
           [Console]::InputEncoding = $OutputEncoding
           [Console]::OutputEncoding = $OutputEncoding
           '{"source":"chapter.md"}' | cli-craft app run --manifest docpress.json --command init --stdin --dry-run --json
-          Write-Host "Standard input exit $LASTEXITCODE"
+          if ($LASTEXITCODE -ne 0) { throw "Standard input check failed" }
           cli-craft --% app run --manifest docpress.json --command init --params "{\"source\":\"chapter.md\"}" --json
           if ($LASTEXITCODE -ne 0) { throw "Agent setup failed" }
           docpress apply --plan plan.json

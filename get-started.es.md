@@ -37,6 +37,20 @@ if (!(Test-Path $skill)) { [IO.File]::Copy("$dir\SKILL.md", $skill) }
 if ((Get-FileHash $skill).Hash -ne (Get-FileHash "$dir\SKILL.md").Hash) { throw 'Compare local skill changes' }
 ```
 
+En Windows PowerShell 5.1, si la terminal agrega una marca BOM al enviar JSON,
+usá esta configuración en una sesión dedicada antes de seguir los ejemplos con
+--stdin de la skill. Como alternativa, el segundo comando usa argumentos literales.
+Las dos pruebas funcionan después de ejecutar docpress setup en una carpeta nueva.
+
+```powershell
+$global:OutputEncoding = [System.Text.UTF8Encoding]::new($false)
+$OutputEncoding = $global:OutputEncoding
+[Console]::InputEncoding = $OutputEncoding
+[Console]::OutputEncoding = $OutputEncoding
+'{"source":"chapter.md"}' | cli-craft app run --manifest docpress.json --command init --stdin --dry-run --json
+cli-craft --% app run --manifest docpress.json --command init --params "{\"source\":\"chapter.md\"}" --dry-run --json
+```
+
 Adaptá la ruta de skills si tu agente usa otra. Verificá que la demo pase de
 14 a 9 palabras y conserve “42 maps from the nineteenth century”. El cambio de
 PATH solo dura esta sesión. En cada sesión nueva, agregá la misma carpeta al PATH

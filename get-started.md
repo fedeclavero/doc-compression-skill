@@ -36,6 +36,20 @@ if (!(Test-Path $skill)) { [IO.File]::Copy("$dir\SKILL.md", $skill) }
 if ((Get-FileHash $skill).Hash -ne (Get-FileHash "$dir\SKILL.md").Hash) { throw 'Compare local skill changes' }
 ```
 
+In Windows PowerShell 5.1, a terminal host can add a byte order mark (BOM)
+to piped JSON. Use this configuration in a dedicated session before running the
+skill's --stdin examples. The second invocation uses literal arguments as an
+alternative. Run both checks after docpress setup in a fresh folder.
+
+```powershell
+$global:OutputEncoding = [System.Text.UTF8Encoding]::new($false)
+$OutputEncoding = $global:OutputEncoding
+[Console]::InputEncoding = $OutputEncoding
+[Console]::OutputEncoding = $OutputEncoding
+'{"source":"chapter.md"}' | cli-craft app run --manifest docpress.json --command init --stdin --dry-run --json
+cli-craft --% app run --manifest docpress.json --command init --params "{\"source\":\"chapter.md\"}" --dry-run --json
+```
+
 Adjust the skills folder for your agent. Verify the demo goes from 14 to 9 words
 and keeps “42 maps from the nineteenth century”. This PATH change applies to
 this session only. Add the same directory to the process PATH in new sessions.
