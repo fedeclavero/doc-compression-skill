@@ -1,0 +1,3 @@
+site/example/* text eol=lf
+core-rs/docpress.json text eol=lf
+*.cmd text eol=crlf

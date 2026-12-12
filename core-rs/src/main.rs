@@ -1,11 +1,4 @@
-mod chunk;
-mod edits;
-mod extract;
-mod model;
-mod parser;
-mod render;
-mod review;
-
+use docpress_core::{chunk, edits, extract, model, parser, render, review};
 use clap::{Parser, Subcommand};
 use model::{DocPressError, EditPlan, GlossaryEntry, HighlightKeepSpec, StyleManifest};
 use review::ReviewDocument;
@@ -346,7 +339,7 @@ fn main() {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::model::{sha256_str, EditOp, HighlightKeepSpec, SCHEMA_VERSION};
+    use docpress_core::model::{sha256_str, EditOp, HighlightKeepSpec, SCHEMA_VERSION};
 
     #[test]
     fn test_parse_and_protected_spans() {

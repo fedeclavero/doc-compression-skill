@@ -1,0 +1,10 @@
+DocPress is MIT licensed. Cli-craft v0.1.0 is Apache-2.0 licensed.
+The separate tools shipped here retain their own licenses. See their folders
+and dependencies.txt for the upstream distributions and checksums.
+
+Cli-craft source https://github.com/fedeclavero/Cli-craft/tree/v0.1.0
+Pandoc 3.14 (GPL-2.0-or-later) https://github.com/jgm/pandoc/tree/3.14
+Poppler 26.09.0 (GPL-2.0-or-later) https://gitlab.freedesktop.org/poppler/poppler/-/tree/poppler-26.09.0
+Windows build https://github.com/oschwartz10612/poppler-windows/tree/v26.09.0-0
+Tesseract 5.5.3 (Apache-2.0) https://github.com/tesseract-ocr/tesseract/tree/5.5.3
+Language models (Apache-2.0) https://github.com/tesseract-ocr/tessdata_fast/tree/4.1.0

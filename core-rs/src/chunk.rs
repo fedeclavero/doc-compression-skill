@@ -77,7 +77,7 @@ pub fn read_chunk(
                 let target_budget = max_words.max(200);
                 while e < all.len() {
                     let bw = all[e].word_count;
-                    if e > s && words_acc + bw > target_budget {
+                    if e > start && words_acc + bw > target_budget {
                         break;
                     }
                     words_acc += bw;

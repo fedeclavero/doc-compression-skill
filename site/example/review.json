@@ -1,0 +1,33 @@
+{
+  "schema_version": 2,
+  "source_sha256": "4ba70a6fcf2114cdc5ca5b9a7cd105c21feb74cb1ef07cbb1a08db9233c6713d",
+  "output_sha256": "295220d96a5fc49df0df5ede4905467b315cadce09c51f6ebbe43228103f404b",
+  "plan_sha256": "5c4c01ffd54374ec460592b92cea2a990a2377c8e38434d71f85895cb6e1c620",
+  "reviewer": "Codex (DocPress example)",
+  "review_method": "agent_comparison",
+  "blocks": [{
+    "block_id": "b00001",
+    "accepted": true,
+    "checks": {
+      "claims_and_definitions": true,
+      "conditions_and_attribution": true,
+      "examples_and_dependencies": true,
+      "grammar_and_cohesion": true
+    },
+    "source_evidence": "The catalog, as we have already mentioned, contains 42 maps from the nineteenth century.",
+    "rationale": "The aside refers to an earlier mention but gives no source or location. Removing it joins the subject and verb directly. The quantity and period are unchanged."
+  }],
+  "global_checks": {
+    "argument_order": true,
+    "coverage": true,
+    "cross_references": true,
+    "reading_comprehension": true
+  },
+  "comprehension_checks": [{
+    "question": "How many maps does the catalog contain, and when are they from?",
+    "source_evidence": "42 maps from the nineteenth century",
+    "output_evidence": "42 maps from the nineteenth century",
+    "equivalent": true
+  }],
+  "limitations": ["This example tests one sentence. It does not measure compression across a full chapter."]
+}

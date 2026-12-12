@@ -1,0 +1,35 @@
+name: Windows portable
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths: ['core-rs/**', 'windows/**', 'site/example/**', 'tests/**', 'skills/docpress/**', 'get-started*.md', '.github/workflows/windows.yml']
+permissions:
+  contents: read
+jobs:
+  bundle:
+    runs-on: windows-2022
+    env:
+      CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS: -C target-feature=+crt-static
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/checkout@v6
+        with:
+          repository: fedeclavero/Cli-craft
+          ref: d3f37c85df07a3ab3059339870495eb2b4c3df09
+          path: craft-src
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            core-rs
+            craft-src
+      - run: cargo build --target x86_64-pc-windows-msvc --release --locked --bin docpress --manifest-path core-rs/Cargo.toml
+      - run: cargo build --target x86_64-pc-windows-msvc --release --locked --bin cli-craft --manifest-path craft-src/Cargo.toml
+      - run: python windows/package.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-portable
+          path: dist/
+          compression-level: 0
+          if-no-files-found: error

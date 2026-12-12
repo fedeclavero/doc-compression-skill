@@ -33,9 +33,29 @@ impl Default for ExtractOptions {
 }
 
 pub fn which_bin(name: &str) -> Option<PathBuf> {
+    #[cfg(windows)]
+    let name = {
+        if name == "msedge" {
+            for base in ["ProgramFiles(x86)", "ProgramFiles", "LOCALAPPDATA"] {
+                if let Some(dir) = std::env::var_os(base) {
+                    let edge = PathBuf::from(dir).join("Microsoft/Edge/Application/msedge.exe");
+                    if edge.is_file() { return Some(edge); }
+                }
+            }
+        }
+        let folder = match name {
+            "tesseract" => "ocr",
+            "pandoc" => "pandoc",
+            _ => "poppler/Library/bin",
+        };
+        let file = format!("{name}.exe");
+        let bundled = std::env::current_exe().ok()?.parent()?.join("tools").join(folder).join(&file);
+        if bundled.is_file() { return Some(bundled); }
+        file
+    };
     let path_var = std::env::var_os("PATH")?;
     for dir in std::env::split_paths(&path_var) {
-        let candidate = dir.join(name);
+        let candidate = dir.join(&name);
         if candidate.is_file() {
             return Some(candidate);
         }
@@ -55,6 +75,8 @@ pub fn probe_capabilities() -> serde_json::Value {
         "chromium",
         "libreoffice",
         "gs",
+        "msedge",
+        "pandoc",
     ];
     let mut engines = serde_json::Map::new();
     for b in bins {
@@ -68,7 +90,8 @@ pub fn probe_capabilities() -> serde_json::Value {
     }
     let has_pdf_extract = which_bin("pdfinfo").is_some()
         && (which_bin("pdftohtml").is_some() || which_bin("pdftotext").is_some());
-    let has_pdf_render = which_bin("google-chrome").is_some()
+    let has_pdf_render = which_bin("msedge").is_some()
+        || which_bin("google-chrome").is_some()
         || which_bin("chromium").is_some()
         || which_bin("libreoffice").is_some();
     let has_ocr = which_bin("pdftoppm").is_some() && which_bin("tesseract").is_some();
@@ -92,7 +115,7 @@ pub fn probe_capabilities() -> serde_json::Value {
             "pdf": has_pdf_render,
             "html": true,
             "md": true,
-            "docx": which_bin("libreoffice").is_some()
+            "docx": which_bin("libreoffice").is_some() || which_bin("pandoc").is_some()
         }
     })
 }
@@ -154,7 +177,13 @@ pub fn normalize_font_family(raw: &str) -> (String, bool, bool) {
 }
 
 fn run_cmd_stdout(bin: &str, args: &[String]) -> Result<String, DocPressError> {
-    let output = Command::new(bin).args(args).output().map_err(|e| {
+    let exe = which_bin(bin).ok_or_else(|| DocPressError::Extraction(format!("Missing {bin}")))?;
+    let mut cmd = Command::new(&exe);
+    if bin == "tesseract" {
+        let data = exe.with_file_name("tessdata");
+        if data.is_dir() { cmd.env("TESSDATA_PREFIX", data); }
+    }
+    let output = cmd.args(args).output().map_err(|e| {
         DocPressError::Extraction(format!("Failed to execute {}: {}", bin, e))
     })?;
     if !output.status.success() {
@@ -446,8 +475,8 @@ fn extract_pdf(
     let mut xml_pages: Vec<XmlPage> = Vec::new();
     let mut warnings: Vec<String> = Vec::new();
 
-    if which_bin("pdftohtml").is_some() {
-        let status = Command::new("pdftohtml")
+    if let Some(converter) = which_bin("pdftohtml") {
+        let status = Command::new(converter)
             .args([
                 "-xml",
                 "-nodrm",
@@ -803,7 +832,7 @@ fn extract_pdf(
         // Optional OCR fallback for scanned pages
         if suspicious && opts.ocr && which_bin("pdftoppm").is_some() && which_bin("tesseract").is_some() {
             let img_prefix = tmp_dir.join(format!("ocr-p{}", page_num));
-            let ppm_ok = Command::new("pdftoppm")
+            let ppm_ok = Command::new(which_bin("pdftoppm").ok_or_else(|| DocPressError::Extraction("Missing pdftoppm".into()))?)
                 .args([
                     "-f",
                     &page_num.to_string(),

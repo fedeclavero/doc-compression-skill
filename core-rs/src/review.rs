@@ -244,10 +244,14 @@ pub fn validate_review(
         }
     }
 
-    let constraint_status = match max_words {
-        Some(limit) if report.compressed_words > limit => "unmet".to_string(),
-        Some(_) => "met".to_string(),
-        None => "not_requested".to_string(),
+    let constraint_status = if max_words.is_some_and(|n| report.compressed_words > n)
+        || target_retained_percent.is_some_and(|t| report.retained_percent > t)
+    {
+        "unmet".to_string()
+    } else if max_words.is_some() || target_retained_percent.is_some() {
+        "met".to_string()
+    } else {
+        "not_requested".to_string()
     };
     let status = if constraint_status == "unmet" {
         "completed_with_constraint_unmet".to_string()

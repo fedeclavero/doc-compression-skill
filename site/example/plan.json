@@ -1,0 +1,12 @@
+{
+  "schema_version": 2,
+  "source_sha256": "4ba70a6fcf2114cdc5ca5b9a7cd105c21feb74cb1ef07cbb1a08db9233c6713d",
+  "edits": [
+    {
+      "block_id": "b00001",
+      "match_text": ", as we have already mentioned,",
+      "kind": "delete",
+      "reason": "Remove the aside"
+    }
+  ]
+}

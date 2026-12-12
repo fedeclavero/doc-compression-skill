@@ -1,0 +1,251 @@
+{
+  "schema_version": "1.0",
+  "name": "docpress",
+  "binary": "docpress",
+  "no_shell": true,
+  "timeout_ms": 300000,
+  "commands": {
+    "capabilities": {
+      "summary": "List local extraction, OCR and rendering tools.",
+      "argv": ["capabilities"],
+      "params": {
+
+      }
+    },
+    "init": {
+      "summary": "Extract a source file into a new project directory.",
+      "argv": ["init", "--project={project}", "--source={source}", "--ocr={ocr}", "--lang={lang}", "--target={target}", "--max_words={max_words}"],
+      "params": {
+        "project": {"type": "path", "default": "study.docpress"},
+        "source": {"type": "path", "required": true},
+        "ocr": {"type": "boolean", "default": "false"},
+        "lang": {"type": "string", "default": "spa+eng"},
+        "target": {"type": "number", "default": "0"},
+        "max_words": {"type": "integer", "default": "0"}
+      }
+    },
+    "info": {
+      "summary": "Show project status, document metrics and review hashes.",
+      "argv": ["info", "--project={project}"],
+      "params": {
+        "project": {"type": "path", "default": "study.docpress"}
+      }
+    },
+    "pages": {
+      "summary": "List pages and word counts.",
+      "argv": ["pages", "--project={project}"],
+      "params": {
+        "project": {"type": "path", "default": "study.docpress"}
+      }
+    },
+    "next": {
+      "summary": "Read the first undecided passage with nearby context.",
+      "argv": ["next", "--project={project}", "--words={words}", "--context={context}"],
+      "params": {
+        "project": {"type": "path", "default": "study.docpress"},
+        "words": {"type": "integer", "default": "1200"},
+        "context": {"type": "integer", "default": "1"}
+      }
+    },
+    "page": {
+      "summary": "Read a page with nearby context.",
+      "argv": ["page", "--project={project}", "--page={page}", "--context={context}"],
+      "params": {
+        "project": {"type": "path", "default": "study.docpress"},
+        "page": {"type": "integer", "required": true},
+        "context": {"type": "integer", "default": "1"}
+      }
+    },
+    "block": {
+      "summary": "Read a single block with nearby context.",
+      "argv": ["block", "--project={project}", "--block={block}", "--context={context}"],
+      "params": {
+        "project": {"type": "path", "default": "study.docpress"},
+        "block": {"type": "string", "required": true},
+        "context": {"type": "integer", "default": "1"}
+      }
+    },
+    "inspect": {
+      "summary": "Write the full block and protected span inventory to a new JSON file.",
+      "argv": ["inspect", "--project={project}", "--output={output}"],
+      "params": {
+        "project": {"type": "path", "default": "study.docpress"},
+        "output": {"type": "path", "required": true}
+      }
+    },
+    "keep": {
+      "summary": "Mark a dense block as read without editing it.",
+      "argv": ["keep", "--project={project}", "--block={block}"],
+      "params": {
+        "project": {"type": "path", "default": "study.docpress"},
+        "block": {"type": "string", "required": true}
+      }
+    },
+    "delete": {
+      "summary": "Remove an exact match. Set occurrence to a 1-based index for repeated text.",
+      "argv": ["delete", "--project={project}", "--block={block}", "--match={match}", "--reason={reason}", "--occurrence={occurrence}", "--justification={justification}"],
+      "params": {
+        "project": {"type": "path", "default": "study.docpress"},
+        "block": {"type": "string", "required": true},
+        "match": {"type": "string", "required": true},
+        "reason": {"type": "string", "required": true},
+        "occurrence": {"type": "integer", "default": "0"},
+        "justification": {"type": "string", "default": ""}
+      }
+    },
+    "apply": {
+      "summary": "Apply an edit list or hash-bound plan. Merge replaces edits in the supplied blocks.",
+      "argv": ["apply", "--project={project}", "--plan={plan}", "--policy={policy}"],
+      "params": {
+        "project": {"type": "path", "default": "study.docpress"},
+        "plan": {"type": "path", "required": true},
+        "policy": {"type": "enum", "allowed": ["merge", "replace"], "default": "merge"}
+      }
+    },
+    "highlight": {
+      "summary": "Compile a JSON array of kept spans and optional bridges.",
+      "argv": ["highlight", "--project={project}", "--highlights={highlights}"],
+      "params": {
+        "project": {"type": "path", "default": "study.docpress"},
+        "highlights": {"type": "path", "required": true}
+      }
+    },
+    "reset": {
+      "summary": "Clear edits and the keep decision for a block.",
+      "argv": ["reset", "--project={project}", "--block={block}"],
+      "params": {
+        "project": {"type": "path", "default": "study.docpress"},
+        "block": {"type": "string", "required": true}
+      }
+    },
+    "diff": {
+      "summary": "Compare the source and current edits.",
+      "argv": ["diff", "--project={project}", "--block={block}"],
+      "params": {
+        "project": {"type": "path", "default": "study.docpress"},
+        "block": {"type": "string", "default": "all"}
+      }
+    },
+    "glossary-add": {
+      "summary": "Add or update a definition.",
+      "argv": ["glossary-add", "--project={project}", "--term={term}", "--definition={definition}", "--page={page}"],
+      "params": {
+        "project": {"type": "path", "default": "study.docpress"},
+        "term": {"type": "string", "required": true},
+        "definition": {"type": "string", "required": true},
+        "page": {"type": "integer", "default": "1"}
+      }
+    },
+    "glossary": {
+      "summary": "List glossary entries or filter by term or definition.",
+      "argv": ["glossary", "--project={project}", "--query={query}"],
+      "params": {
+        "project": {"type": "path", "default": "study.docpress"},
+        "query": {"type": "string", "default": ""}
+      }
+    },
+    "glossary-remove": {
+      "summary": "Remove one term.",
+      "argv": ["glossary-remove", "--project={project}", "--term={term}"],
+      "params": {
+        "project": {"type": "path", "default": "study.docpress"},
+        "term": {"type": "string", "required": true}
+      }
+    },
+    "undo": {
+      "summary": "Undo the last change.",
+      "argv": ["undo", "--project={project}"],
+      "params": {
+        "project": {"type": "path", "default": "study.docpress"}
+      }
+    },
+    "redo": {
+      "summary": "Restore an undone change.",
+      "argv": ["redo", "--project={project}"],
+      "params": {
+        "project": {"type": "path", "default": "study.docpress"}
+      }
+    },
+    "history": {
+      "summary": "List recent actions and available undo and redo steps.",
+      "argv": ["history", "--project={project}"],
+      "params": {
+        "project": {"type": "path", "default": "study.docpress"}
+      }
+    },
+    "review-template": {
+      "summary": "Write a new review template for the current plan.",
+      "argv": ["review-template", "--project={project}", "--output={output}"],
+      "params": {
+        "project": {"type": "path", "default": "study.docpress"},
+        "output": {"type": "path", "required": true}
+      }
+    },
+    "review-submit": {
+      "summary": "Validate evidence, checks and hashes before accepting a review.",
+      "argv": ["review-submit", "--project={project}", "--review={review}"],
+      "params": {
+        "project": {"type": "path", "default": "study.docpress"},
+        "review": {"type": "path", "required": true}
+      }
+    },
+    "audit": {
+      "summary": "Write a standalone provenance report to a new file.",
+      "argv": ["audit", "--project={project}", "--output={output}"],
+      "params": {
+        "project": {"type": "path", "default": "study.docpress"},
+        "output": {"type": "path", "required": true}
+      }
+    },
+    "export-pdf": {
+      "summary": "Export PDF and an audit. A compressed edit requires a valid review.",
+      "argv": ["export-pdf", "--project={project}", "--output={output}", "--style={style}", "--mode={mode}"],
+      "params": {
+        "project": {"type": "path", "default": "study.docpress"},
+        "output": {"type": "path", "required": true},
+        "style": {"type": "enum", "allowed": ["original", "apa", "clean"], "default": "original"},
+        "mode": {"type": "enum", "allowed": ["compressed", "highlighted", "side-by-side"], "default": "compressed"}
+      },
+      "verify_output": {"param": "output", "expected_magic": "pdf"}
+    },
+    "export-docx": {
+      "summary": "Export DOCX and an audit. A compressed edit requires a valid review.",
+      "argv": ["export-docx", "--project={project}", "--output={output}", "--style={style}", "--mode={mode}"],
+      "params": {
+        "project": {"type": "path", "default": "study.docpress"},
+        "output": {"type": "path", "required": true},
+        "style": {"type": "enum", "allowed": ["original", "apa", "clean"], "default": "original"},
+        "mode": {"type": "enum", "allowed": ["compressed", "highlighted", "side-by-side"], "default": "compressed"}
+      },
+      "verify_output": {"param": "output", "expected_magic": "zip"}
+    },
+    "export-html": {
+      "summary": "Export HTML and an audit. A compressed edit requires a valid review.",
+      "argv": ["export-html", "--project={project}", "--output={output}", "--style={style}", "--mode={mode}"],
+      "params": {
+        "project": {"type": "path", "default": "study.docpress"},
+        "output": {"type": "path", "required": true},
+        "style": {"type": "enum", "allowed": ["original", "apa", "clean"], "default": "original"},
+        "mode": {"type": "enum", "allowed": ["compressed", "highlighted", "side-by-side"], "default": "compressed"}
+      }
+    },
+    "export-md": {
+      "summary": "Export MD and an audit. A compressed edit requires a valid review.",
+      "argv": ["export-md", "--project={project}", "--output={output}"],
+      "params": {
+        "project": {"type": "path", "default": "study.docpress"},
+        "output": {"type": "path", "required": true}
+      }
+    },
+    "draft-pdf": {
+      "summary": "Render a draft before review. Never treat it as a final export.",
+      "argv": ["draft-pdf", "--project={project}", "--output={output}", "--style={style}"],
+      "params": {
+        "project": {"type": "path", "default": "study.docpress"},
+        "output": {"type": "path", "required": true},
+        "style": {"type": "enum", "allowed": ["original", "apa", "clean"], "default": "original"}
+      },
+      "verify_output": {"param": "output", "expected_magic": "pdf"}
+    }
+  }
+}

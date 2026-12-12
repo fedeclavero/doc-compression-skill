@@ -1,0 +1,16 @@
+DocPress 6 for Windows x64
+
+Extract the whole ZIP before opening Start DocPress.cmd. It edits a sample in a
+temporary folder. To use your own document, paste this into a local agent chat
+and tell it which folder you extracted.
+
+Read https://fedeclavero.github.io/doc-compression-skill/get-started.md and set up DocPress using my extracted Windows folder. Test the sample and reply in English.
+
+Extrae el ZIP completo y hace doble clic en Start DocPress.cmd. La demo usa un
+ejemplo en una carpeta temporal. Para usar tu documento, pega este mensaje en
+el chat de un agente con acceso local e indica donde descomprimiste el ZIP.
+
+Lee https://fedeclavero.github.io/doc-compression-skill/get-started.es.md y configura DocPress desde la carpeta que descomprimi en Windows. Proba el ejemplo y responde en castellano.
+
+Keep the tools folder next to docpress.exe. PDF export uses Microsoft Edge.
+Conserva la carpeta tools junto a docpress.exe. Para crear PDF se usa Microsoft Edge.

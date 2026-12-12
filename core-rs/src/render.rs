@@ -572,7 +572,7 @@ fn build_html_document(
 }
 
 fn render_html_to_pdf(html_path: &Path, pdf_out: &Path) -> Result<String, DocPressError> {
-    if let Some(chrome) = which_bin("google-chrome").or_else(|| which_bin("chromium")) {
+    if let Some(chrome) = which_bin("msedge").or_else(|| which_bin("google-chrome")).or_else(|| which_bin("chromium")) {
         let abs_html = html_path.canonicalize()?;
         let abs_pdf = if pdf_out.is_absolute() {
             pdf_out.to_path_buf()
@@ -582,20 +582,26 @@ fn render_html_to_pdf(html_path: &Path, pdf_out: &Path) -> Result<String, DocPre
         if let Some(parent) = abs_pdf.parent() {
             fs::create_dir_all(parent)?;
         }
+        let profile = tempfile::tempdir()?;
+        let normal = |path: &Path| path.to_string_lossy().trim_start_matches(r"\\?\").to_owned();
+        let file = normal(&abs_html).replace('\\', "/").replace('%', "%25")
+            .replace(' ', "%20").replace('#', "%23").replace('?', "%3F");
         let status = Command::new(&chrome)
             .args([
                 "--headless=new",
-                "--no-sandbox",
+                "--no-first-run",
+                "--disable-extensions",
+                "--disable-background-networking",
                 "--disable-gpu",
-                "--disable-software-rasterizer",
                 "--no-pdf-header-footer",
-                &format!("--print-to-pdf={}", abs_pdf.to_string_lossy()),
-                &format!("file://{}", abs_html.to_string_lossy()),
+                &format!("--user-data-dir={}", normal(profile.path())),
+                &format!("--print-to-pdf={}", normal(&abs_pdf)),
+                &format!("file:///{}", file.trim_start_matches('/')),
             ])
             .output()
             .map_err(|e| DocPressError::Render(format!("Chrome failed: {}", e)))?;
         if status.status.success() && abs_pdf.is_file() && fs::metadata(&abs_pdf)?.len() > 100 {
-            return Ok("google-chrome-headless".to_string());
+            return Ok(format!("{}-headless", chrome.file_stem().unwrap_or_default().to_string_lossy()));
         }
     }
 
@@ -633,7 +639,7 @@ fn render_html_to_pdf(html_path: &Path, pdf_out: &Path) -> Result<String, DocPre
     }
 
     Err(DocPressError::Render(
-        "No PDF render engine available (need google-chrome, chromium, or libreoffice).".to_string(),
+        "No PDF render engine available (need Edge, google-chrome, chromium, or libreoffice).".to_string(),
     ))
 }
 
@@ -766,8 +772,33 @@ pub fn render_document(
             })
         }
         "docx" => {
+            if let Some(pandoc) = which_bin("pandoc") {
+                let tmp = tempfile::tempdir()?;
+                let source = tmp.path().join("document.html");
+                fs::write(&source, build_html_document(compressed_md, source_md, plan, manifest, style, mode))?;
+                let result = Command::new(pandoc).args(["--sandbox", "--from=html", "--to=docx", "-o"])
+                    .arg(output_path).arg(source).output()?;
+                if !result.status.success() {
+                    return Err(DocPressError::Render(String::from_utf8_lossy(&result.stderr).into_owned()));
+                }
+                let mut archive = zip::ZipArchive::new(fs::File::open(output_path)?)
+                    .map_err(|e| DocPressError::Render(e.to_string()))?;
+                let verified = archive.by_name("word/document.xml").is_ok();
+                return Ok(RenderResult {
+                    status: "ok".into(),
+                    output_path: output_path.display().to_string(),
+                    format: "docx".into(),
+                    style: style.into(),
+                    mode: mode.into(),
+                    engine: "pandoc".into(),
+                    file_size: fs::metadata(output_path)?.len(),
+                    page_count: None,
+                    verified,
+                    warnings: vec![],
+                });
+            }
             let lo = which_bin("libreoffice").ok_or_else(|| {
-                DocPressError::Render("LibreOffice is required to render DOCX.".to_string())
+                DocPressError::Render("Pandoc or LibreOffice is required to render DOCX.".to_string())
             })?;
             let html = build_html_document(compressed_md, source_md, plan, manifest, style, mode);
             let tmp_dir = std::env::temp_dir().join(format!("docpress-docx-{}", std::process::id()));

@@ -142,7 +142,7 @@ class ReplSkin:
         # inside the CLI-Anything monorepo. Fall back to the packaged
         # cli_anything/<software>/skills/SKILL.md for installed harnesses.
         if skill_path is None:
-            package_skill = Path(__file__).resolve().parent.parent / "skills" / "SKILL.md"
+            package_skill = Path(__file__).resolve().parent.parent / "skills" / "legacy.md"
             repo_skill = None
             for parent in Path(__file__).resolve().parents:
                 candidate = parent / "skills" / self.skill_id / "SKILL.md"
