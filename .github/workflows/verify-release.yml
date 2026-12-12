@@ -38,6 +38,7 @@ jobs:
           Set-Location $work
           Copy-Item "$dir\example\*" .
           docpress setup
+          $OutputEncoding = [System.Text.UTF8Encoding]::new($false)
           '{"source":"chapter.md"}' | cli-craft app run --manifest docpress.json --command init --stdin --json
           if ($LASTEXITCODE -ne 0) { throw "Agent setup failed" }
           docpress apply --plan plan.json
