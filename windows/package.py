@@ -81,7 +81,17 @@ def run(*argv, **kwargs):
     return subprocess.run(argv, env=env, cwd=dest, check=True, **kwargs)
 
 
-run("cmd.exe", "/d", "/c", "call", "Start DocPress.cmd", "--test")
+def check_demo():
+    demo = subprocess.run(["cmd.exe", "/d", "/c", "call", "Start DocPress.cmd", "--test"],
+                          env=env, cwd=dest, stdout=subprocess.PIPE)
+    print(demo.stdout, flush=True)
+    return demo.returncode == 0 and b"The catalog contains 42 maps" in demo.stdout
+
+
+demo_ok = check_demo()
+suite = subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", ROOT / "tests", "-v"],
+                       env=env, cwd=dest)
+
 exe = dest / "docpress.exe"
 run(exe, "--version")
 run(dest / "cli-craft.exe", "--version")
@@ -99,4 +109,5 @@ run(caps["engines"]["pdftoppm"], "-png", "-r", "250", "-singlefile", "chapter.pd
 ocr_result = run(caps["engines"]["tesseract"], "page.png", "stdout", "-l", "spa+eng", stdout=subprocess.PIPE)
 print(ocr_result.stdout)
 assert b"42 maps" in ocr_result.stdout
-run(sys.executable, "-m", "unittest", "discover", "-s", ROOT / "tests", "-v")
+suite.check_returncode()
+assert demo_ok
