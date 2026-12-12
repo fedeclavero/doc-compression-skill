@@ -17,7 +17,7 @@ $dir = Join-Path $env:LOCALAPPDATA 'DocPress\6.0.0'
 $base = 'https://github.com/fedeclavero/doc-compression-skill/releases/download/v6.0.0'
 $zip = Join-Path $env:TEMP ("DocPress-" + [guid]::NewGuid() + ".zip")
 if (Test-Path -LiteralPath $dir) { throw "Check the existing installation first" }
-Invoke-WebRequest "$base/DocPress-Windows-x64.zip" -UseBasicParsing -OutFile $zip
+& { $ProgressPreference = 'SilentlyContinue'; Invoke-WebRequest "$base/DocPress-Windows-x64.zip" -UseBasicParsing -OutFile $zip }
 $sum = Invoke-RestMethod "$base/SHA256SUMS.txt"
 if ((Get-FileHash $zip -Algorithm SHA256).Hash -ne ($sum.Trim() -split '\s+')[0]) { throw 'Checksum mismatch' }
 Expand-Archive -LiteralPath $zip -DestinationPath $dir
