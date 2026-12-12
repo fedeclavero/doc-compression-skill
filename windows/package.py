@@ -7,7 +7,6 @@ import shutil
 import subprocess
 import sys
 import tempfile
-import urllib.request
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -72,7 +71,7 @@ dest = work / "Extracted folder"
 with zipfile.ZipFile(archive) as z:
     z.extractall(dest)
 env = os.environ.copy()
-env["PATH"] = str(dest) + ";" + env["SystemRoot"] + r"\System32"
+env["PATH"] = str(dest) + ";" + os.environ["SystemRoot"] + r"\System32"
 for key in ("TESSDATA_PREFIX", "PYTHONPATH", "CARGO_HOME", "RUSTUP_HOME"):
     env.pop(key, None)
 
