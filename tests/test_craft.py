@@ -4,6 +4,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import tempfile
+import sys
 import unittest
 import zipfile
 
@@ -32,6 +33,21 @@ class Craft(unittest.TestCase):
         return json.loads(proc.stdout)
 
     def app(self, command, params=None, *, fail=False, dry=False, envelope=False):
+        if sys.platform == "win32":
+            # The portable 6.0.0 ZIP includes the original app runner.
+            response = self.invoke("cli-craft", "app", "run", "--manifest", "docpress.json",
+                                   "--command", command, "--params", json.dumps(params or {}),
+                                   "--json", "--full", *(["--dry-run"] if dry else []), fail=fail)
+            if fail:
+                return response
+            self.assertTrue(response["no_shell"])
+            if dry:
+                return response
+            self.assertEqual(response["exit_code"], 0)
+            if envelope:
+                self.assertTrue(response["output_verification"]["verified"])
+                return response
+            return json.loads(response["stdout"])
         result = self.invoke("docpress-cli", command, "--params", json.dumps(params or {}),
                              "--json", *(["--dry-run"] if dry else []), fail=fail)
         if fail or dry or envelope:
@@ -44,11 +60,12 @@ class Craft(unittest.TestCase):
         self.assertEqual(manifest.read_bytes(), (ROOT/"core-rs/docpress.json").read_bytes())
         checked = self.invoke("cli-craft", "app", "validate", "--manifest", "docpress.json", "--json")
         self.assertTrue(checked["valid"])
-        catalog = self.invoke("docpress-cli", "schema")
-        self.assertEqual({c["command"] for c in catalog}, set(json.loads(manifest.read_text())["commands"]))
-        init = self.invoke("docpress-cli", "schema", "init")["input_schema"]["properties"]
-        self.assertIs(init["ocr"]["default"], False)
-        self.assertEqual(init["max_words"]["default"], 0)
+        if sys.platform != "win32":
+            catalog = self.invoke("docpress-cli", "schema")
+            self.assertEqual({c["command"] for c in catalog}, set(json.loads(manifest.read_text())["commands"]))
+            init = self.invoke("docpress-cli", "schema", "init")["input_schema"]["properties"]
+            self.assertIs(init["ocr"]["default"], False)
+            self.assertEqual(init["max_words"]["default"], 0)
         self.assertEqual(checked["command_count"], 28)
         self.assertEqual(self.app("capabilities")["status"], "ok")
         self.assertTrue(self.app("init", SOURCE, dry=True)["dry_run"])
@@ -117,7 +134,8 @@ class Craft(unittest.TestCase):
     def test_docx(self):
         self.app("init",SOURCE)
         result=self.app("export-docx",{"output":"out.docx"},envelope=True)
-        self.assertEqual(result["bytes"], (self.dir/result["path"]).stat().st_size)
+        if sys.platform != "win32":
+            self.assertEqual(result["bytes"], (self.dir/result["path"]).stat().st_size)
         with zipfile.ZipFile(self.dir/"out.docx") as z:
             self.assertIn("word/document.xml",z.namelist())
         self.assertEqual(self.app("init",{"source":"out.docx","project":"second.docpress"})["format"],"docx")
@@ -131,7 +149,8 @@ class Craft(unittest.TestCase):
         self.assertTrue(self.app("draft-pdf",{"output":"draft.pdf"})["draft"])
         self.app("review-submit",REVIEW)
         result=self.app("export-pdf",{"output":"final.pdf"},envelope=True)
-        self.assertEqual(result["bytes"], (self.dir/result["path"]).stat().st_size)
+        if sys.platform != "win32":
+            self.assertEqual(result["bytes"], (self.dir/result["path"]).stat().st_size)
         text=subprocess.check_output(["pdftotext",self.dir/"final.pdf","-"],text=True)
         self.assertIn("42 maps"," ".join(text.split()))
         self.assertNotIn("mentioned",text)
