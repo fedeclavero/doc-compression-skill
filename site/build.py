@@ -10,7 +10,7 @@ OUT = ROOT / "_site"
 BASE = "/doc-compression-skill/"
 URL = "https://fedeclavero.github.io" + BASE
 REPO = "https://github.com/fedeclavero/doc-compression-skill"
-RELEASE = REPO + "/releases/download/v6.0.0/"
+RELEASE = REPO + "/releases/latest/download/"
 ZIP = RELEASE + "DocPress-Windows-x64.zip"
 ASSETS = BASE + "assets/"
 COMMANDS = json.loads((ROOT / "core-rs/docpress.json").read_text())["commands"]
@@ -63,8 +63,8 @@ def button():
 
 def prompt():
     guide = t("get-started.md", "get-started.es.md")
-    message = t(f"Read {URL}{guide} and set up DocPress with Cli-craft on my computer. Run the sample and reply in English.",
-                f"Leé {URL}{guide} y configurá DocPress con Cli-craft en mi computadora. Probá el ejemplo y respondé en español.")
+    message = t(f"Read {URL}{guide} and set up DocPress on my computer. Run the sample and reply in English.",
+                f"Leé {URL}{guide} y configurá DocPress en mi computadora. Probá el ejemplo y respondé en español.")
     return f"""<section class="prompt"><div class="row"><h2>{t("Paste this into your agent’s chat","Pegá esto en el chat de tu agente")}</h2>
 <a href="{BASE}{guide}">{t("Read the setup guide","Leer la guía de instalación")} ↗</a></div>
 <div class="row"><p id="message">{message}</p><button type="button" hidden class="btn" id="copy">{COPY}<span aria-live="polite">{t("Copy prompt","Copiar prompt")}</span></button></div></section>"""
@@ -111,14 +111,14 @@ def install():
 <h1>{t("Set up DocPress","Instalá DocPress")}</h1><p class="lede">{t("Use an agent with terminal access on your computer. On Windows, you can also try the sample yourself with a double-click.", "Usá un agente con acceso a la terminal de tu computadora. En Windows también podés probar el ejemplo con doble clic.")}</p></div>
 {image("press","")}</section>{prompt()}<section class="manual"><h2>{t("Try the Windows sample","Probá el ejemplo en Windows")}</h2>
 <div class="actions">{button()}<a href="{RELEASE}SHA256SUMS.txt">SHA-256</a></div>
-<ol><li>{t("Right-click the ZIP and choose <b>Extract All</b>. Keep the tools folder next to both executables.", "Hacé clic derecho en el ZIP y elegí <b>Extraer todo</b>. Dejá la carpeta tools junto a los dos ejecutables.")}</li>
+<ol><li>{t("Right-click the ZIP and choose <b>Extract All</b>. Keep the tools folder next to docpress.exe.", "Hacé clic derecho en el ZIP y elegí <b>Extraer todo</b>. Dejá la carpeta tools junto a docpress.exe.")}</li>
 <li>{t("Open <b>Start DocPress.cmd</b>. The demo edits a temporary copy of a sample sentence. You should see 14 words become 9.", "Abrí <b>Start DocPress.cmd</b>. La demo edita una copia temporal de una oración. Vas a ver cómo pasa de 14 palabras a 9.")}</li>
 <li>{t("Paste the prompt above into your agent’s chat and tell it where you extracted the ZIP. It can reuse that folder.", "Pegá el prompt de arriba en el chat de tu agente e indicá dónde extrajiste el ZIP para que use esa carpeta.")}</li></ol>
-<p>{t("The portable download includes DocPress, Cli-craft, Poppler, Pandoc and Tesseract with English and Spanish OCR. PDF export uses Microsoft Edge. You don’t need Rust, Python or Word. Windows may warn you about the unsigned download.", "El ZIP portátil incluye DocPress, Cli-craft, Poppler, Pandoc y Tesseract con OCR en español e inglés. Para crear PDF usa Microsoft Edge. No necesitás Rust, Python ni Word. Windows puede mostrar un aviso porque el paquete no tiene firma digital.")}</p>
+<p>{t("The portable download includes DocPress, Poppler, Pandoc and Tesseract with English and Spanish OCR. PDF export uses Microsoft Edge. You don’t need Rust, Python or Word. Windows may warn you about the unsigned download.", "El ZIP portátil incluye DocPress, Poppler, Pandoc y Tesseract con OCR en español e inglés. Para crear PDF usa Microsoft Edge. No necesitás Rust, Python ni Word. Windows puede mostrar un aviso porque el paquete no tiene firma digital.")}</p>
 <h2>{t("Ask for a shorter copy","Pedí una copia más corta")}</h2><p>{t("Put a copy of your document in a new folder your agent can access. Try this request.", "Guardá una copia del documento en una carpeta nueva a la que pueda acceder tu agente. Probá con este pedido.")}</p>
 <pre>{t("Use DocPress on chapter.pdf. Cut repetition, keep every definition and citation, and show me the changes before you export a new PDF.", "Usá DocPress con capitulo.pdf. Sacá las repeticiones, conservá las definiciones y citas, y mostrame los cambios antes de exportar un PDF nuevo.")}</pre>
 <h2>Linux / WSL</h2>
-<p>{t("On Linux, Cli-craft 0.2.0 generates docpress-cli once. Your agent then calls the 28 commands directly. Building requires Git, CMake, Cargo, stable Rust and a C toolchain. Check the guide for optional PDF and OCR tools.", "En Linux, Cli-craft 0.2.0 genera docpress-cli una vez. Tu agente usa los 28 comandos directamente. Para compilar necesitás Git, CMake, Cargo, Rust estable y un compilador de C. La guía detalla los programas opcionales para PDF y OCR.")}</p>
+<p>{t("DocPress 6.1 includes all 28 commands in one executable. If you used DocPress 6.0, update the skill and keep your projects. The guide lists the optional tools for PDF and OCR.", "DocPress 6.1 incluye los 28 comandos en un solo ejecutable. Si usabas DocPress 6.0, actualizá la skill y conservá tus proyectos. La guía detalla los programas opcionales para PDF y OCR.")}</p>
 <a href="{BASE}{t('get-started.md','get-started.es.md')}">{t("Read the full installation guide","Leer la guía completa")} →</a></section>"""
 
 
@@ -149,15 +149,16 @@ def commands():
             value = " | ".join(param.get("allowed", [])) or param["type"]
             if "default" in param:
                 value += " = " + param["default"]
-            params.append(f'<code>{key}{"*" if param.get("required") else ""} ({value})</code>')
+            flag = key.replace('_', '-')
+            params.append(f'<code>--{flag}{"*" if param.get("required") else ""} ({value})</code>')
         rows.append(f"""<article id="{name}" class="command"><h2><a href="#{name}">{name}</a></h2>
 <div><p>{t(spec["summary"],ES[name])}</p>{" · ".join(params)}</div></article>""")
-    return f"""<section class="reference"><p class="eyebrow">DocPress 6 · Cli-craft</p>
+    return f"""<section class="reference"><p class="eyebrow">DocPress 6.1</p>
 <h1>{t("Command reference","Referencia de comandos")}</h1>
-<p class="lede">{t("On Linux and WSL, Cli-craft 0.2.0 generates a client from the DocPress manifest. Use its 28 commands directly after installation. An asterisk marks required inputs.", "En Linux y WSL, Cli-craft 0.2.0 genera un cliente a partir del manifiesto de DocPress. Tras instalarlo podés usar sus 28 comandos directamente. El asterisco marca los parámetros obligatorios.")}</p>
-<pre>docpress-cli schema init
-docpress-cli capabilities
-docpress-cli init --source chapter.md --dry-run</pre>
+<p class="lede">{t("Run the same commands on Windows, Linux and WSL. An asterisk marks required inputs.", "Usá los mismos comandos en Windows, Linux y WSL. El asterisco indica parámetros obligatorios.")}</p>
+<pre>docpress schema init
+docpress capabilities
+docpress init --source chapter.md --dry-run</pre>
 <p>{t("Pass JSON with --stdin or --params. On Windows use the commands in the portable ZIP guide.", "Pasá JSON con --stdin o --params. En Windows usá los comandos de la guía del ZIP portátil.")} <a href="{prefix}install/">{t("Installation","Instalación")}</a></p>
 <div class="files"><a href="{BASE}docpress.json">docpress.json</a><a href="{BASE}SKILL.md">SKILL.md</a></div><br>
 <label hidden>{t("Filter commands","Filtrar comandos")}<input type="search" id="filter" placeholder="export-pdf"></label>
@@ -179,7 +180,7 @@ def page(path, name, title, desc, body):
     schema = {"@context":"https://schema.org","@graph":[
         {"@type":"TechArticle" if path else "WebPage","url":url,"name":title,"headline":title,"description":desc,
          "inLanguage":lang,"about":{"@id":URL+"#app"},"author":{"@type":"Person","name":"fedeclavero","url":"https://github.com/fedeclavero"}},
-        {"@type":"SoftwareApplication","@id":URL+"#app","name":"DocPress","softwareVersion":"6.0.0",
+        {"@type":"SoftwareApplication","@id":URL+"#app","name":"DocPress","softwareVersion":"6.1.0",
          "applicationCategory":"UtilitiesApplication","operatingSystem":["Windows x64","Linux"],"url":URL,
          "downloadUrl":ZIP,"isAccessibleForFree":True,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},
         {"@type":"SoftwareSourceCode","name":"DocPress","codeRepository":REPO,"programmingLanguage":"Rust",
@@ -199,7 +200,7 @@ def page(path, name, title, desc, body):
 <script type="application/ld+json">{json.dumps(schema,ensure_ascii=False)}</script><script defer src="{ASSETS}site.js"></script></head>
 <body><div class="wrap"><header>{brand}<div class="nav"><nav>{nav}</nav><div class="langs">{links}</div>
 <a class="github" aria-label="GitHub" href="{REPO}"><span>GitHub</span>{GITHUB}</a></div></header>
-<main>{body}</main><footer>{brand}<a href="{REPO}">GitHub</a><a href="{REPO}/releases/tag/v6.0.0">v6.0.0</a>
+<main>{body}</main><footer>{brand}<a href="{REPO}">GitHub</a><a href="{REPO}/releases/latest">v6.1.0</a>
 <a href="{BASE}SKILL.md">SKILL.md</a><a href="{BASE}llms.txt">llms.txt</a><a href="{REPO}/blob/master/LICENSE">MIT</a></footer></div></body></html>""",encoding="utf-8")
 
 
@@ -209,13 +210,13 @@ for lang in ["en", "es"]:
     names = t(["Home","Install","Example","Commands"], ["Inicio","Instalación","Ejemplo","Comandos"])
     metadata = [
         (t("DocPress | Shorten PDFs and Word documents with an AI agent","DocPress | Acortá documentos PDF y Word con tu agente de IA"),
-         t("Use DocPress with Cli-craft to remove repeated passages, compare edits and export a shorter PDF, DOCX or Markdown file. Download the Windows x64 ZIP.", "Usá DocPress con Cli-craft para eliminar repeticiones, comparar cambios y exportar una versión breve en PDF, DOCX o Markdown. Descargá el ZIP para Windows x64.")),
+         t("Use DocPress to remove repeated passages, compare edits and export a shorter PDF, DOCX or Markdown file. Download the Windows x64 ZIP.", "Usá DocPress para eliminar repeticiones, comparar cambios y exportar una versión breve en PDF, DOCX o Markdown. Descargá el ZIP para Windows x64.")),
         (t("Install DocPress on Windows x64 or Linux | Agent setup","Instalá DocPress en Windows x64 o Linux | Guía para agentes"),
          t("Copy the DocPress agent setup prompt or download the portable Windows ZIP. Run the included demo without installing Python, Rust or Microsoft Word.", "Copiá el prompt para instalar DocPress con tu agente o descargá el ZIP portátil de Windows. Probá el ejemplo sin instalar Python, Rust ni Word.")),
         (t("DocPress example | Review an extractive edit from 14 to 9 words","Ejemplo de DocPress | Revisá una edición de 14 a 9 palabras"),
          t("Reproduce one DocPress edit with the source, plan and review files. Check that the shortened sentence preserves the number of maps and their date.", "Reproducí una edición con el original, el plan y la revisión. Comprobá que el texto breve conserva la cantidad de mapas y la fecha.")),
-        (t("DocPress CLI reference | Cli-craft commands and parameters","CLI de DocPress | Comandos y parámetros de Cli-craft"),
-         t("Search 28 DocPress commands for extraction, OCR, exact edits, review and export. See required parameters and defaults from the Cli-craft manifest.", "Consultá los 28 comandos de DocPress para extracción, OCR, edición, revisión y exportación. Buscá parámetros y valores predeterminados del manifiesto de Cli-craft."))
+        (t("DocPress CLI reference | Commands and parameters","CLI de DocPress | Comandos y parámetros"),
+         t("Search 28 DocPress commands for extraction, OCR, exact edits, review and export. See required parameters and defaults from the embedded manifest.", "Consultá los 28 comandos de DocPress para extracción, OCR, edición, revisión y exportación. Buscá parámetros y valores predeterminados del manifiesto."))
     ]
     for path, label, (title, desc), content in zip(PAGES,names,metadata,[home,install,example,commands],strict=True):
         page(path,label,title,desc,content())

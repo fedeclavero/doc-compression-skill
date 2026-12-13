@@ -2,7 +2,7 @@
 name: docpress
 description: >
   Shorten a textbook, paper, study chapter, PDF, DOCX, EPUB, HTML, Markdown or
-  text file by editing the original wording with DocPress and Cli-craft.
+  text file by editing the original wording with DocPress.
   Use for extractive compression, highlights, tracked deletions, study copies,
   "comprimí este capítulo", "acortá sin reescribir" or "resaltá lo importante".
   The agent selects and reviews passages. DocPress checks spans and hashes.
@@ -21,30 +21,23 @@ Leave the original untouched. Keep the project, drafts and audit private since t
 can contain removed passages. DocPress runs locally and needs no API key. Your own
 agent's data handling still applies.
 
-On Windows x64, keep the extracted tools together. Prepend the extracted folder
-to this session's PATH. The default from the guide is
-$env:Path = "$env:LOCALAPPDATA\DocPress\6.0.0;$env:Path".
-Use a new local NTFS workspace. In Windows PowerShell pass JSON via stdin, for
-example after setup, '{"source":"chapter.pdf"}' | cli-craft app run --manifest docpress.json --command init --stdin --json.
-Set $OutputEncoding = [System.Text.UTF8Encoding]::new($false) when piping UTF-8.
-On Windows use the portable package's skill. For the examples below replace
-`docpress-cli COMMAND` with `cli-craft app run --manifest docpress.json --command COMMAND`
-and parse the JSON string inside `stdout`.
-
-On Linux and WSL use the [setup guide](https://fedeclavero.github.io/doc-compression-skill/get-started.md)
-to generate the client once with Cli-craft 0.2.0. Keep the Rust engine on PATH.
-In each fresh workspace call the installed client directly.
+Run `docpress --version`. For versions before 6.1, tell the user that a standalone
+upgrade is available. Keep their workspaces and check for local skill edits.
+Follow the [setup guide](https://fedeclavero.github.io/doc-compression-skill/get-started.md).
+On Windows keep the tools folder next to docpress.exe and use UTF-8 for stdin.
+Linux, WSL and Windows use the same 28 native commands. No generator or
+workspace manifest is required. The previous `docpress-cli` name is an alias.
 
 ```sh
-docpress-cli schema init
-docpress-cli capabilities
-docpress-cli init --source chapter.pdf
-docpress-cli next
+docpress schema init
+docpress capabilities
+docpress init --source chapter.pdf
+docpress next
 ```
 
 Pass a JSON object via `--params` or `--stdin`. Use `--dry-run` to validate input.
 Read JSON directly and check exit status. For verified PDF and DOCX output, check
-`path`, `bytes` and the nested `result`. Inspect stderr on failure. Use relative paths.
+`path` and `bytes`. The compatibility alias nests engine output under `result`. Inspect stderr on failure. Use relative paths.
 
 The project defaults to `study.docpress`. For a second document pass a distinct
 `project` directory on every operation. An existing project can be resumed with
@@ -88,7 +81,7 @@ Run `diff` (optionally pass a block ID) and compare the candidate against the
 original. Use `draft-pdf` or `export-html` with `"mode":"side-by-side"` for inspection.
 
 ```sh
-docpress-cli review-template --params '{"output":"review.json"}' --json
+docpress review-template --params '{"output":"review.json"}' --json
 ```
 
 Fill in the template **only after reading the changes**. Preserve the hashes.
@@ -100,8 +93,8 @@ auto-approve a template. Identify your review as agent_comparison unless a
 different reviewer actually checked it.
 
 ```sh
-docpress-cli review-submit --params '{"review":"review.json"}' --json
-docpress-cli export-pdf --params '{"output":"chapter-short.pdf"}' --json
+docpress review-submit --params '{"review":"review.json"}' --json
+docpress export-pdf --params '{"output":"chapter-short.pdf"}' --json
 ```
 
 Default to a fresh PDF with original styling. Use HTML, Markdown or DOCX when

@@ -16,12 +16,12 @@ if (promptText) {
   if (!preferred && !spanish && !/^(en|es)(-|$)/i.test(language)) {
     const guide = document.querySelector('.prompt a').href;
     const messages = {
-      pt: `Leia ${guide} e configure o DocPress com o Cli-craft no meu computador. Teste o exemplo e responda em português.`,
-      fr: `Lis ${guide} et configure DocPress avec Cli-craft sur mon ordinateur. Teste l’exemple et réponds en français.`,
-      de: `Lies ${guide} und richte DocPress mit Cli-craft auf meinem Computer ein. Teste das Beispiel und antworte auf Deutsch.`,
-      it: `Leggi ${guide} e configura DocPress con Cli-craft sul mio computer. Prova l’esempio e rispondi in italiano.`,
-      ja: `${guide} を読み、このパソコンに Cli-craft と DocPress を設定してください。サンプルを実行し、日本語で回答してください。`,
-      zh: `请阅读 ${guide} ，在我的电脑上配置 DocPress 和 Cli-craft。运行示例并用中文回答。`
+      pt: `Leia ${guide} e configure o DocPress no meu computador. Teste o exemplo e responda em português.`,
+      fr: `Lis ${guide} et configure DocPress sur mon ordinateur. Teste l’exemple et réponds en français.`,
+      de: `Lies ${guide} und richte DocPress auf meinem Computer ein. Teste das Beispiel und antworte auf Deutsch.`,
+      it: `Leggi ${guide} e configura DocPress sul mio computer. Prova l’esempio e rispondi in italiano.`,
+      ja: `${guide} を読み、このパソコンに DocPress を設定してください。サンプルを実行し、日本語で回答してください。`,
+      zh: `请阅读 ${guide} ，在我的电脑上配置 DocPress。运行示例并用中文回答。`
     };
     const translated = messages[language.split('-')[0]];
     if (translated) {

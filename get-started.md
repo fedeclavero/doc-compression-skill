@@ -8,13 +8,13 @@ the local steps. A sandbox installation won't install anything on their PC.
 
 Use a regular PowerShell session. If the user extracted the ZIP, set $dir to
 that folder and skip to the second block. Check existing versions and preserve
-local files. For a new installation download the [portable release](https://github.com/fedeclavero/doc-compression-skill/releases/tag/v6.0.0)
+local files. For a new installation download the [portable release](https://github.com/fedeclavero/doc-compression-skill/releases/tag/v6.1.0)
 and verify its SHA-256. No Rust, Python or system package installation is needed.
 
 ```powershell
 $ErrorActionPreference = 'Stop'
-$dir = Join-Path $env:LOCALAPPDATA 'DocPress\6.0.0'
-$base = 'https://github.com/fedeclavero/doc-compression-skill/releases/download/v6.0.0'
+$dir = Join-Path $env:LOCALAPPDATA 'DocPress\6.1.0'
+$base = 'https://github.com/fedeclavero/doc-compression-skill/releases/download/v6.1.0'
 $zip = Join-Path $env:TEMP ("DocPress-" + [guid]::NewGuid() + ".zip")
 if (Test-Path -LiteralPath $dir) { throw "Check the existing installation first" }
 & { $ProgressPreference = 'SilentlyContinue'; Invoke-WebRequest "$base/DocPress-Windows-x64.zip" -UseBasicParsing -OutFile $zip }
@@ -26,7 +26,7 @@ Expand-Archive -LiteralPath $zip -DestinationPath $dir
 ```powershell
 $env:Path = "$dir;$env:Path"
 & "$dir\docpress.exe" --version
-& "$dir\cli-craft.exe" --version
+& "$dir\docpress.exe" schema init
 & "$dir\Start DocPress.cmd" --test
 if ($LASTEXITCODE -ne 0) { throw "Sample failed" }
 $skills = Join-Path $HOME '.agents\skills\docpress'
@@ -39,70 +39,52 @@ if ((Get-FileHash $skill).Hash -ne (Get-FileHash "$dir\SKILL.md").Hash) { throw 
 In Windows PowerShell 5.1, a terminal host can add a byte order mark (BOM)
 to piped JSON. Use this configuration in a dedicated session before running the
 skill's --stdin examples. The second invocation uses literal arguments as an
-alternative. Run both checks after docpress setup in a fresh folder.
+alternative. Run both checks in a fresh folder.
 
 ```powershell
 $global:OutputEncoding = [System.Text.UTF8Encoding]::new($false)
 $OutputEncoding = $global:OutputEncoding
 [Console]::InputEncoding = $OutputEncoding
 [Console]::OutputEncoding = $OutputEncoding
-'{"source":"chapter.md"}' | cli-craft app run --manifest docpress.json --command init --stdin --dry-run --json
-cli-craft --% app run --manifest docpress.json --command init --params "{\"source\":\"chapter.md\"}" --dry-run --json
+'{"source":"chapter.md"}' | docpress init --stdin --dry-run --json
+docpress --% init --params "{\"source\":\"chapter.md\"}" --dry-run --json
 ```
 
 Adjust the skills folder for your agent. Verify the demo goes from 14 to 9 words
 and keeps “42 maps from the nineteenth century”. This PATH change applies to
 this session only. Add the same directory to the process PATH in new sessions.
 Report versions and paths. PDF export uses Microsoft Edge. For real documents
-use **docpress setup** in a fresh workspace and follow SKILL.md. Never reuse
+use a fresh workspace and follow SKILL.md. Never reuse
 the sample review on other text. Stop here on Windows.
 
 ## Linux and WSL
 
-### Check first
+Check `docpress --version`. For versions before 6.1, notify the user and offer to update the executable and skill. Preserve existing projects and local changes. No generator or separate client is required. From a fresh folder with Git, stable Rust, Cargo and a C compiler, run the following.
 
 ```sh
-uname -s
-command -v cli-craft
-command -v docpress
-git --version
-rustc --version
-cargo --version
-cc --version
-```
-
-Use DocPress 6.0.0 and Cli-craft 0.2.0 on Linux and WSL. You need stable Rust, Cargo, Git, CMake and a C toolchain. Check installed versions first. Compare the installed schema with the manifest before regenerating a client. The generator refuses to overwrite existing paths.
-
-### Generate the client once
-
-Start in a new folder and install missing components for your user. Generation compiles the independent project in `~/cli-projects/docpress-cli` and tests the executable before installation. The shared skill links to this checkout. Keep the checkout and preserve local edits.
-
-```sh
-export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
-cargo install --git https://github.com/fedeclavero/Cli-craft.git --tag v0.2.0 --locked cli-craft
 git clone https://github.com/fedeclavero/doc-compression-skill.git
 cd doc-compression-skill
-cargo install --path core-rs --bin docpress --locked
-cli-craft generate --app core-rs/docpress.json --name docpress-cli --install
+cargo install --locked --path core-rs --bin docpress
+export PATH="$HOME/.cargo/bin:$PATH"
 mkdir -p "$HOME/.agents/skills"
 ln -sT "$PWD/skills/docpress" "$HOME/.agents/skills/docpress"
+ln -s "$HOME/.cargo/bin/docpress" "$HOME/.cargo/bin/docpress-cli"
 ```
 
-Agents with access to this PATH can use `docpress-cli`. Link the same skill into agent-specific folders as needed. Document editing only requires the generated client and the `docpress` engine.
+Links are optional. If they already exist, compare the targets before updating them.
 
 ### Verify in an empty directory
 
 ```sh
-cli-craft --version
 docpress --version
 work=$(mktemp -d) && cd "$work"
-docpress-cli schema
-docpress-cli capabilities --json
+docpress schema
+docpress capabilities --json
 printf '%s\n' 'The catalog, as we have already mentioned, contains 42 maps from the nineteenth century.' > chapter.md
-docpress-cli init --params '{"source":"chapter.md"}' --json
-docpress-cli next --json
-docpress-cli delete --params '{"block":"b00001","match":", as we have already mentioned,","reason":"Remove the aside"}' --json
-docpress-cli diff --json
+docpress init --params '{"source":"chapter.md"}' --json
+docpress next --json
+docpress delete --params '{"block":"b00001","match":", as we have already mentioned,","reason":"Remove the aside"}' --json
+docpress diff --json
 ```
 
 Check each exit code and read the JSON response directly. The sample

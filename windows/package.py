@@ -28,13 +28,13 @@ def download(url, sha):
     return file
 
 
-for base, name in [("core-rs", "docpress"), ("craft-src", "cli-craft")]:
-    shutil.copy(ROOT / base / BIN / (name + ".exe"), stage)
+shutil.copy(ROOT / "core-rs" / BIN / "docpress.exe", stage)
+shutil.copy(stage / "docpress.exe",stage / "docpress-cli.exe")
 for path in ("LICENSE", "skills/docpress/SKILL.md", "core-rs/docpress.json",
              "windows/Start DocPress.cmd", "windows/START.txt", "windows/NOTICE.txt",
              "get-started.md", "get-started.es.md"):
     shutil.copy(ROOT / path, stage)
-shutil.copy(ROOT / "craft-src/LICENSE", stage / "LICENSE-cli-craft.txt")
+shutil.copy(ROOT / "core-rs/LICENSE-Cli-craft", stage / "LICENSE-cli-craft.txt")
 shutil.copytree(ROOT / "site/example", stage / "example")
 
 for folder, archive in [
@@ -94,7 +94,7 @@ suite = subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", ROOT
 
 exe = dest / "docpress.exe"
 run(exe, "--version")
-run(dest / "cli-craft.exe", "--version")
+run(dest / "docpress-cli.exe", "schema", "init")
 caps = json.loads(run(exe, "capabilities", stdout=subprocess.PIPE).stdout)
 print(caps, flush=True)
 assert all(caps["extract"].values()) and all(caps["render"].values())

@@ -1,5 +1,6 @@
-"""Black-box tests against the installed Cli-craft and DocPress executables."""
+"""Black-box tests against the standalone DocPress executable and its alias."""
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -22,7 +23,6 @@ class Craft(unittest.TestCase):
         self.dir = Path(tmp.name)
         for path in EXAMPLE.glob("*"):
             shutil.copy(path, self.dir)
-        self.invoke("docpress", "setup")
 
     def invoke(self, *args, fail=False):
         proc = subprocess.run(args, cwd=self.dir, capture_output=True, text=True, timeout=150)
@@ -33,40 +33,43 @@ class Craft(unittest.TestCase):
         return json.loads(proc.stdout)
 
     def app(self, command, params=None, *, fail=False, dry=False, envelope=False):
-        if sys.platform == "win32":
-            # The portable 6.0.0 ZIP includes the original app runner.
-            response = self.invoke("cli-craft", "app", "run", "--manifest", "docpress.json",
-                                   "--command", command, "--params", json.dumps(params or {}),
-                                   "--json", "--full", *(["--dry-run"] if dry else []), fail=fail)
-            if fail:
-                return response
-            self.assertTrue(response["no_shell"])
-            if dry:
-                return response
-            self.assertEqual(response["exit_code"], 0)
-            if envelope:
-                self.assertTrue(response["output_verification"]["verified"])
-                return response
-            return json.loads(response["stdout"])
-        result = self.invoke("docpress-cli", command, "--params", json.dumps(params or {}),
+        result = self.invoke("docpress", command, "--params", json.dumps(params or {}),
                              "--json", *(["--dry-run"] if dry else []), fail=fail)
         if fail or dry or envelope:
             return result
         return result.get("result", result) if isinstance(result, dict) and "bytes" in result else result
 
+    def test_standalone_with_empty_path(self):
+        executable = shutil.which("docpress")
+        env = {**os.environ, "PATH": str(self.dir)}
+        result = subprocess.run([executable, "init", "--stdin"], input=json.dumps(SOURCE),
+                                env=env, cwd=self.dir, capture_output=True, text=True, check=True)
+        self.assertEqual(json.loads(result.stdout)["words"], 14)
+        self.assertFalse((self.dir/"docpress.json").exists())
+        self.assertEqual(self.invoke("docpress-cli", "info", "--fields", "compressed_words"),
+                         {"compressed_words": 14})
+        self.app("init", {**SOURCE, "ocr": "false"}, dry=True, fail=True)
+
     def test_contract(self):
         self.invoke("docpress", "setup")
         manifest = self.dir / "docpress.json"
         self.assertEqual(manifest.read_bytes(), (ROOT/"core-rs/docpress.json").read_bytes())
-        checked = self.invoke("cli-craft", "app", "validate", "--manifest", "docpress.json", "--json")
-        self.assertTrue(checked["valid"])
-        if sys.platform != "win32":
-            catalog = self.invoke("docpress-cli", "schema")
-            self.assertEqual({c["command"] for c in catalog}, set(json.loads(manifest.read_text())["commands"]))
-            init = self.invoke("docpress-cli", "schema", "init")["input_schema"]["properties"]
-            self.assertIs(init["ocr"]["default"], False)
-            self.assertEqual(init["max_words"]["default"], 0)
-        self.assertEqual(checked["command_count"], 28)
+        catalog = self.invoke("docpress", "schema")
+        self.assertEqual(len(catalog),28)
+        self.assertEqual(catalog,self.invoke("docpress-cli","schema"))
+        self.assertEqual({c["command"] for c in catalog},set(json.loads(manifest.read_text())["commands"]))
+        init = self.invoke("docpress", "schema", "init")["input_schema"]["properties"]
+        self.assertIs(init["ocr"]["default"],False)
+        self.assertEqual(init["max_words"]["default"],0)
+        for item in catalog:
+            name=item["command"]
+            schema=self.invoke("docpress","schema",name)
+            params={key: (1 if schema["input_schema"]["properties"][key]["type"]=="integer" else "sample") for key in schema["input_schema"]["required"]}
+            plan=self.app(name,params,dry=True)
+            self.assertTrue(plan["dry_run"])
+            self.assertEqual(plan["backend"],"native")
+        self.assertTrue(self.invoke("docpress","init","--source","chapter.md","--max-words","10","--dry-run")["dry_run"])
+        self.assertEqual(self.invoke("docpress","init","--source","chapter.md","--max_words","10","--dry-run")["params"]["max_words"],10)
         self.assertEqual(self.app("capabilities")["status"], "ok")
         self.assertTrue(self.app("init", SOURCE, dry=True)["dry_run"])
         self.assertFalse((self.dir/"study.docpress").exists())
@@ -154,7 +157,5 @@ class Craft(unittest.TestCase):
         text=subprocess.check_output(["pdftotext",self.dir/"final.pdf","-"],text=True)
         self.assertIn("42 maps"," ".join(text.split()))
         self.assertNotIn("mentioned",text)
-        capture=self.invoke("cli-craft","preview","capture","--app","docpress","--recipe","compressed",
-                            "--artifact","final.pdf","--out-root","previews","--json")
-        self.assertEqual(capture["artifact"]["magic_format"],"pdf")
+        self.assertTrue((self.dir/"final.pdf").read_bytes().startswith(b"%PDF-"))
         self.assertEqual(self.app("init",{"source":"final.pdf","project":"again.docpress"})["format"],"pdf")

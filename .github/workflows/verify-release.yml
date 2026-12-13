@@ -12,14 +12,14 @@ jobs:
       - uses: actions/checkout@v6
         with:
           # Compare the published bundle with its own skill, even as master evolves.
-          ref: v6.0.0
+          ref: v6.1.0
           persist-credentials: false
       - name: Download and verify the published archive in Windows PowerShell
         shell: powershell
         run: |
           $ErrorActionPreference = 'Stop'
-          $dir = Join-Path $env:LOCALAPPDATA 'DocPress\6.0.0'
-          $base = 'https://github.com/fedeclavero/doc-compression-skill/releases/download/v6.0.0'
+          $dir = Join-Path $env:LOCALAPPDATA 'DocPress\6.1.0'
+          $base = 'https://github.com/fedeclavero/doc-compression-skill/releases/download/v6.1.0'
           $zip = Join-Path $env:TEMP ("DocPress-" + [guid]::NewGuid() + ".zip")
           Write-Host "Downloading the release"
           & { $ProgressPreference = 'SilentlyContinue'; Invoke-WebRequest "$base/DocPress-Windows-x64.zip" -UseBasicParsing -OutFile $zip }
@@ -32,25 +32,24 @@ jobs:
           Write-Host "Testing the sample"
           $env:Path = "$dir;$env:SystemRoot\System32"
           & "$dir\docpress.exe" --version
-          & "$dir\cli-craft.exe" --version
+          & "$dir\docpress-cli.exe" --version
           & "$dir\Start DocPress.cmd" --test
           if ($LASTEXITCODE -ne 0) { throw "Sample failed" }
           $work = Join-Path $env:TEMP "DocPress first run"
           New-Item -Type Directory -Path $work | Out-Null
           Set-Location $work
           Copy-Item "$dir\example\*" .
-          docpress setup
           $global:OutputEncoding = [System.Text.UTF8Encoding]::new($false)
           $OutputEncoding = $global:OutputEncoding
           [Console]::InputEncoding = $OutputEncoding
           [Console]::OutputEncoding = $OutputEncoding
-          '{"source":"chapter.md"}' | cli-craft app run --manifest docpress.json --command init --stdin --dry-run --json
+          '{"source":"chapter.md"}' | docpress init --stdin --dry-run --json
           if ($LASTEXITCODE -ne 0) { throw "Standard input check failed" }
-          cli-craft --% app run --manifest docpress.json --command init --params "{\"source\":\"chapter.md\"}" --json
+          docpress init --source chapter.md
           if ($LASTEXITCODE -ne 0) { throw "Agent setup failed" }
           docpress apply --plan plan.json
           docpress review-submit --review review.json
-          cli-craft --% app run --manifest docpress.json --command export-pdf --params "{\"output\":\"edited.pdf\"}" --json
+          docpress export-pdf --output edited.pdf
           if ($LASTEXITCODE -ne 0) { throw "Agent PDF export failed" }
           $audit = Get-Content -Raw edited.pdf.audit.json | ConvertFrom-Json
           if ($audit.report.compressed_words -ne 9) { throw "Unexpected edit" }

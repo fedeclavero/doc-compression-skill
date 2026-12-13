@@ -1,5 +1,9 @@
 name: DocPress tests
-on: [push, pull_request]
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_call:
 permissions:
   contents: read
 jobs:
@@ -19,12 +23,6 @@ jobs:
         run: |
           cargo test --locked --manifest-path core-rs/Cargo.toml
           cargo install --locked --path core-rs --bin docpress
-          cargo install --locked --git https://github.com/fedeclavero/Cli-craft.git --tag v0.2.0 cli-craft
-      - name: Generate the standalone Linux client
-        run: |
-          cli-craft generate --app core-rs/docpress.json --name docpress-cli --install
-          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
-      - name: Verify the generated client against DocPress
-        run: |
-          cli-craft app validate --manifest core-rs/docpress.json --json
-          python3 -m unittest discover -s tests -v
+          ln -s "$HOME/.cargo/bin/docpress" "$HOME/.cargo/bin/docpress-cli"
+      - name: Verify the native CLI without a generator
+        run: python3 -m unittest discover -s tests -v

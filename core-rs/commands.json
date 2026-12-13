@@ -1,0 +1,1037 @@
+{
+  "backend": "native",
+  "commands": [
+    {
+      "command": "capabilities",
+      "summary": "List local extraction, OCR and rendering tools.",
+      "defaults": {},
+      "paths": [],
+      "verify_output": null,
+      "destructive": false,
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "flags": {}
+    },
+    {
+      "command": "init",
+      "summary": "Extract a source file into a new project directory.",
+      "defaults": {
+        "project": "study.docpress",
+        "ocr": false,
+        "lang": "spa+eng",
+        "target": 0,
+        "max_words": 0
+      },
+      "paths": [
+        "project",
+        "source"
+      ],
+      "verify_output": null,
+      "destructive": false,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string",
+            "default": "study.docpress"
+          },
+          "source": {
+            "type": "string"
+          },
+          "ocr": {
+            "type": "boolean",
+            "default": false
+          },
+          "lang": {
+            "type": "string",
+            "default": "spa+eng"
+          },
+          "target": {
+            "type": "number",
+            "default": 0
+          },
+          "max_words": {
+            "type": "integer",
+            "default": 0
+          }
+        },
+        "required": [
+          "source"
+        ],
+        "additionalProperties": false
+      },
+      "flags": {
+        "project": "project",
+        "source": "source",
+        "ocr": "ocr",
+        "lang": "lang",
+        "target": "target",
+        "max-words": "max_words"
+      }
+    },
+    {
+      "command": "info",
+      "summary": "Show project status, document metrics and review hashes.",
+      "defaults": {
+        "project": "study.docpress"
+      },
+      "paths": [
+        "project"
+      ],
+      "verify_output": null,
+      "destructive": false,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string",
+            "default": "study.docpress"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "flags": {
+        "project": "project"
+      }
+    },
+    {
+      "command": "pages",
+      "summary": "List pages and word counts.",
+      "defaults": {
+        "project": "study.docpress"
+      },
+      "paths": [
+        "project"
+      ],
+      "verify_output": null,
+      "destructive": false,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string",
+            "default": "study.docpress"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "flags": {
+        "project": "project"
+      }
+    },
+    {
+      "command": "next",
+      "summary": "Read the first undecided passage with nearby context.",
+      "defaults": {
+        "project": "study.docpress",
+        "words": 1200,
+        "context": 1
+      },
+      "paths": [
+        "project"
+      ],
+      "verify_output": null,
+      "destructive": false,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string",
+            "default": "study.docpress"
+          },
+          "words": {
+            "type": "integer",
+            "default": 1200
+          },
+          "context": {
+            "type": "integer",
+            "default": 1
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "flags": {
+        "project": "project",
+        "words": "words",
+        "context": "context"
+      }
+    },
+    {
+      "command": "page",
+      "summary": "Read a page with nearby context.",
+      "defaults": {
+        "project": "study.docpress",
+        "context": 1
+      },
+      "paths": [
+        "project"
+      ],
+      "verify_output": null,
+      "destructive": false,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string",
+            "default": "study.docpress"
+          },
+          "page": {
+            "type": "integer"
+          },
+          "context": {
+            "type": "integer",
+            "default": 1
+          }
+        },
+        "required": [
+          "page"
+        ],
+        "additionalProperties": false
+      },
+      "flags": {
+        "project": "project",
+        "page": "page",
+        "context": "context"
+      }
+    },
+    {
+      "command": "block",
+      "summary": "Read a single block with nearby context.",
+      "defaults": {
+        "project": "study.docpress",
+        "context": 1
+      },
+      "paths": [
+        "project"
+      ],
+      "verify_output": null,
+      "destructive": false,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string",
+            "default": "study.docpress"
+          },
+          "block": {
+            "type": "string"
+          },
+          "context": {
+            "type": "integer",
+            "default": 1
+          }
+        },
+        "required": [
+          "block"
+        ],
+        "additionalProperties": false
+      },
+      "flags": {
+        "project": "project",
+        "block": "block",
+        "context": "context"
+      }
+    },
+    {
+      "command": "inspect",
+      "summary": "Write the full block and protected span inventory to a new JSON file.",
+      "defaults": {
+        "project": "study.docpress"
+      },
+      "paths": [
+        "project",
+        "output"
+      ],
+      "verify_output": null,
+      "destructive": false,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string",
+            "default": "study.docpress"
+          },
+          "output": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "output"
+        ],
+        "additionalProperties": false
+      },
+      "flags": {
+        "project": "project",
+        "output": "output"
+      }
+    },
+    {
+      "command": "keep",
+      "summary": "Mark a dense block as read without editing it.",
+      "defaults": {
+        "project": "study.docpress"
+      },
+      "paths": [
+        "project"
+      ],
+      "verify_output": null,
+      "destructive": false,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string",
+            "default": "study.docpress"
+          },
+          "block": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "block"
+        ],
+        "additionalProperties": false
+      },
+      "flags": {
+        "project": "project",
+        "block": "block"
+      }
+    },
+    {
+      "command": "delete",
+      "summary": "Remove an exact match. Set occurrence to a 1-based index for repeated text.",
+      "defaults": {
+        "project": "study.docpress",
+        "occurrence": 0,
+        "justification": ""
+      },
+      "paths": [
+        "project"
+      ],
+      "verify_output": null,
+      "destructive": false,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string",
+            "default": "study.docpress"
+          },
+          "block": {
+            "type": "string"
+          },
+          "match": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "occurrence": {
+            "type": "integer",
+            "default": 0
+          },
+          "justification": {
+            "type": "string",
+            "default": ""
+          }
+        },
+        "required": [
+          "block",
+          "match",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "flags": {
+        "project": "project",
+        "block": "block",
+        "match": "match",
+        "reason": "reason",
+        "occurrence": "occurrence",
+        "justification": "justification"
+      }
+    },
+    {
+      "command": "apply",
+      "summary": "Apply an edit list or hash-bound plan. Merge replaces edits in the supplied blocks.",
+      "defaults": {
+        "project": "study.docpress",
+        "policy": "merge"
+      },
+      "paths": [
+        "project",
+        "plan"
+      ],
+      "verify_output": null,
+      "destructive": false,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string",
+            "default": "study.docpress"
+          },
+          "plan": {
+            "type": "string"
+          },
+          "policy": {
+            "type": "string",
+            "default": "merge",
+            "enum": [
+              "merge",
+              "replace"
+            ]
+          }
+        },
+        "required": [
+          "plan"
+        ],
+        "additionalProperties": false
+      },
+      "flags": {
+        "project": "project",
+        "plan": "plan",
+        "policy": "policy"
+      }
+    },
+    {
+      "command": "highlight",
+      "summary": "Compile a JSON array of kept spans and optional bridges.",
+      "defaults": {
+        "project": "study.docpress"
+      },
+      "paths": [
+        "project",
+        "highlights"
+      ],
+      "verify_output": null,
+      "destructive": false,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string",
+            "default": "study.docpress"
+          },
+          "highlights": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "highlights"
+        ],
+        "additionalProperties": false
+      },
+      "flags": {
+        "project": "project",
+        "highlights": "highlights"
+      }
+    },
+    {
+      "command": "reset",
+      "summary": "Clear edits and the keep decision for a block.",
+      "defaults": {
+        "project": "study.docpress"
+      },
+      "paths": [
+        "project"
+      ],
+      "verify_output": null,
+      "destructive": false,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string",
+            "default": "study.docpress"
+          },
+          "block": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "block"
+        ],
+        "additionalProperties": false
+      },
+      "flags": {
+        "project": "project",
+        "block": "block"
+      }
+    },
+    {
+      "command": "diff",
+      "summary": "Compare the source and current edits.",
+      "defaults": {
+        "project": "study.docpress",
+        "block": "all"
+      },
+      "paths": [
+        "project"
+      ],
+      "verify_output": null,
+      "destructive": false,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string",
+            "default": "study.docpress"
+          },
+          "block": {
+            "type": "string",
+            "default": "all"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "flags": {
+        "project": "project",
+        "block": "block"
+      }
+    },
+    {
+      "command": "glossary-add",
+      "summary": "Add or update a definition.",
+      "defaults": {
+        "project": "study.docpress",
+        "page": 1
+      },
+      "paths": [
+        "project"
+      ],
+      "verify_output": null,
+      "destructive": false,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string",
+            "default": "study.docpress"
+          },
+          "term": {
+            "type": "string"
+          },
+          "definition": {
+            "type": "string"
+          },
+          "page": {
+            "type": "integer",
+            "default": 1
+          }
+        },
+        "required": [
+          "term",
+          "definition"
+        ],
+        "additionalProperties": false
+      },
+      "flags": {
+        "project": "project",
+        "term": "term",
+        "definition": "definition",
+        "page": "page"
+      }
+    },
+    {
+      "command": "glossary",
+      "summary": "List glossary entries or filter by term or definition.",
+      "defaults": {
+        "project": "study.docpress",
+        "query": ""
+      },
+      "paths": [
+        "project"
+      ],
+      "verify_output": null,
+      "destructive": false,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string",
+            "default": "study.docpress"
+          },
+          "query": {
+            "type": "string",
+            "default": ""
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "flags": {
+        "project": "project",
+        "query": "query"
+      }
+    },
+    {
+      "command": "glossary-remove",
+      "summary": "Remove one term.",
+      "defaults": {
+        "project": "study.docpress"
+      },
+      "paths": [
+        "project"
+      ],
+      "verify_output": null,
+      "destructive": false,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string",
+            "default": "study.docpress"
+          },
+          "term": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "term"
+        ],
+        "additionalProperties": false
+      },
+      "flags": {
+        "project": "project",
+        "term": "term"
+      }
+    },
+    {
+      "command": "undo",
+      "summary": "Undo the last change.",
+      "defaults": {
+        "project": "study.docpress"
+      },
+      "paths": [
+        "project"
+      ],
+      "verify_output": null,
+      "destructive": false,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string",
+            "default": "study.docpress"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "flags": {
+        "project": "project"
+      }
+    },
+    {
+      "command": "redo",
+      "summary": "Restore an undone change.",
+      "defaults": {
+        "project": "study.docpress"
+      },
+      "paths": [
+        "project"
+      ],
+      "verify_output": null,
+      "destructive": false,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string",
+            "default": "study.docpress"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "flags": {
+        "project": "project"
+      }
+    },
+    {
+      "command": "history",
+      "summary": "List recent actions and available undo and redo steps.",
+      "defaults": {
+        "project": "study.docpress"
+      },
+      "paths": [
+        "project"
+      ],
+      "verify_output": null,
+      "destructive": false,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string",
+            "default": "study.docpress"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "flags": {
+        "project": "project"
+      }
+    },
+    {
+      "command": "review-template",
+      "summary": "Write a new review template for the current plan.",
+      "defaults": {
+        "project": "study.docpress"
+      },
+      "paths": [
+        "project",
+        "output"
+      ],
+      "verify_output": null,
+      "destructive": false,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string",
+            "default": "study.docpress"
+          },
+          "output": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "output"
+        ],
+        "additionalProperties": false
+      },
+      "flags": {
+        "project": "project",
+        "output": "output"
+      }
+    },
+    {
+      "command": "review-submit",
+      "summary": "Validate evidence, checks and hashes before accepting a review.",
+      "defaults": {
+        "project": "study.docpress"
+      },
+      "paths": [
+        "project",
+        "review"
+      ],
+      "verify_output": null,
+      "destructive": false,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string",
+            "default": "study.docpress"
+          },
+          "review": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "review"
+        ],
+        "additionalProperties": false
+      },
+      "flags": {
+        "project": "project",
+        "review": "review"
+      }
+    },
+    {
+      "command": "audit",
+      "summary": "Write a standalone provenance report to a new file.",
+      "defaults": {
+        "project": "study.docpress"
+      },
+      "paths": [
+        "project",
+        "output"
+      ],
+      "verify_output": null,
+      "destructive": false,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string",
+            "default": "study.docpress"
+          },
+          "output": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "output"
+        ],
+        "additionalProperties": false
+      },
+      "flags": {
+        "project": "project",
+        "output": "output"
+      }
+    },
+    {
+      "command": "export-pdf",
+      "summary": "Export PDF and an audit. A compressed edit requires a valid review.",
+      "defaults": {
+        "project": "study.docpress",
+        "style": "original",
+        "mode": "compressed"
+      },
+      "paths": [
+        "project",
+        "output"
+      ],
+      "verify_output": {
+        "param": "output",
+        "expected_magic": "pdf"
+      },
+      "destructive": false,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string",
+            "default": "study.docpress"
+          },
+          "output": {
+            "type": "string"
+          },
+          "style": {
+            "type": "string",
+            "default": "original",
+            "enum": [
+              "original",
+              "apa",
+              "clean"
+            ]
+          },
+          "mode": {
+            "type": "string",
+            "default": "compressed",
+            "enum": [
+              "compressed",
+              "highlighted",
+              "side-by-side"
+            ]
+          }
+        },
+        "required": [
+          "output"
+        ],
+        "additionalProperties": false
+      },
+      "flags": {
+        "project": "project",
+        "output": "output",
+        "style": "style",
+        "mode": "mode"
+      }
+    },
+    {
+      "command": "export-docx",
+      "summary": "Export DOCX and an audit. A compressed edit requires a valid review.",
+      "defaults": {
+        "project": "study.docpress",
+        "style": "original",
+        "mode": "compressed"
+      },
+      "paths": [
+        "project",
+        "output"
+      ],
+      "verify_output": {
+        "param": "output",
+        "expected_magic": "zip"
+      },
+      "destructive": false,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string",
+            "default": "study.docpress"
+          },
+          "output": {
+            "type": "string"
+          },
+          "style": {
+            "type": "string",
+            "default": "original",
+            "enum": [
+              "original",
+              "apa",
+              "clean"
+            ]
+          },
+          "mode": {
+            "type": "string",
+            "default": "compressed",
+            "enum": [
+              "compressed",
+              "highlighted",
+              "side-by-side"
+            ]
+          }
+        },
+        "required": [
+          "output"
+        ],
+        "additionalProperties": false
+      },
+      "flags": {
+        "project": "project",
+        "output": "output",
+        "style": "style",
+        "mode": "mode"
+      }
+    },
+    {
+      "command": "export-html",
+      "summary": "Export HTML and an audit. A compressed edit requires a valid review.",
+      "defaults": {
+        "project": "study.docpress",
+        "style": "original",
+        "mode": "compressed"
+      },
+      "paths": [
+        "project",
+        "output"
+      ],
+      "verify_output": null,
+      "destructive": false,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string",
+            "default": "study.docpress"
+          },
+          "output": {
+            "type": "string"
+          },
+          "style": {
+            "type": "string",
+            "default": "original",
+            "enum": [
+              "original",
+              "apa",
+              "clean"
+            ]
+          },
+          "mode": {
+            "type": "string",
+            "default": "compressed",
+            "enum": [
+              "compressed",
+              "highlighted",
+              "side-by-side"
+            ]
+          }
+        },
+        "required": [
+          "output"
+        ],
+        "additionalProperties": false
+      },
+      "flags": {
+        "project": "project",
+        "output": "output",
+        "style": "style",
+        "mode": "mode"
+      }
+    },
+    {
+      "command": "export-md",
+      "summary": "Export MD and an audit. A compressed edit requires a valid review.",
+      "defaults": {
+        "project": "study.docpress"
+      },
+      "paths": [
+        "project",
+        "output"
+      ],
+      "verify_output": null,
+      "destructive": false,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string",
+            "default": "study.docpress"
+          },
+          "output": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "output"
+        ],
+        "additionalProperties": false
+      },
+      "flags": {
+        "project": "project",
+        "output": "output"
+      }
+    },
+    {
+      "command": "draft-pdf",
+      "summary": "Render a draft before review. Never treat it as a final export.",
+      "defaults": {
+        "project": "study.docpress",
+        "style": "original"
+      },
+      "paths": [
+        "project",
+        "output"
+      ],
+      "verify_output": {
+        "param": "output",
+        "expected_magic": "pdf"
+      },
+      "destructive": false,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string",
+            "default": "study.docpress"
+          },
+          "output": {
+            "type": "string"
+          },
+          "style": {
+            "type": "string",
+            "default": "original",
+            "enum": [
+              "original",
+              "apa",
+              "clean"
+            ]
+          }
+        },
+        "required": [
+          "output"
+        ],
+        "additionalProperties": false
+      },
+      "flags": {
+        "project": "project",
+        "output": "output",
+        "style": "style"
+      }
+    }
+  ]
+}

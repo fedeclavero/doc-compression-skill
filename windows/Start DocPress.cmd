@@ -7,8 +7,8 @@ mkdir "%work%" || goto fail
 cd /d "%work%" || goto fail
 echo DocPress - Sample chapter / Capitulo de ejemplo
 if "%~1"=="--test" echo App folder "%app%"
-"%app%docpress.exe" setup >setup.log || goto fail
-"%app%cli-craft.exe" app validate --manifest docpress.json --json >validate.log || goto fail
+"%app%docpress.exe" schema init >setup.log || goto fail
+"%app%docpress.exe" init --source "%app%example\chapter.md" --dry-run >validate.log || goto fail
 "%app%docpress.exe" init --source "%app%example\chapter.md" >init.log || goto fail
 "%app%docpress.exe" apply --plan "%app%example\plan.json" >apply.log || goto fail
 "%app%docpress.exe" review-submit --review "%app%example\review.json" >review.log || goto fail

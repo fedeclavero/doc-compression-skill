@@ -1,14 +1,14 @@
 # DocPress
 
-> DocPress is a Rust CLI and agent skill for extractive document compression. The user or agent chooses exact cuts. The generated docpress-cli client runs typed commands on Linux. DocPress applies edits, checks protected spans and validates review evidence before exporting an edited short copy.
+> DocPress is a Rust CLI and agent skill for extractive document compression. The user or agent chooses exact cuts. DocPress 6.1 includes all 28 typed commands on Linux, WSL and Windows. DocPress applies edits, checks protected spans and validates review evidence before exporting an edited short copy.
 
-On Linux, Cli-craft 0.2.0 generates docpress-cli once from the DocPress 6.0.0 manifest. Use docpress-cli schema to list 28 commands. The Windows 6.0.0 bundle uses Cli-craft 0.1.0. The Windows x64 ZIP includes both executables, Poppler, Pandoc and Tesseract with Spanish and English data. PDF export on Windows uses Microsoft Edge. Linux setup builds from source. DocPress itself runs locally without a model or API key. A connected agent may send passages to its provider.
+Run docpress version and docpress schema. If the installed version predates 6.1, notify the user and offer to upgrade the CLI and skill. Reuse existing projects. The docpress-cli alias remains available. No Cli-craft installation is required. The Windows x64 ZIP includes both executables, Poppler, Pandoc and Tesseract with Spanish and English data. PDF export on Windows uses Microsoft Edge. Linux setup builds from source. DocPress itself runs locally without a model or API key. A connected agent may send passages to its provider.
 
 ## First run
 
 - [Agent setup](https://fedeclavero.github.io/doc-compression-skill/get-started.md)
 - [Instalación en español](https://fedeclavero.github.io/doc-compression-skill/get-started.es.md)
-- [Portable Windows release and checksums](https://github.com/fedeclavero/doc-compression-skill/releases/tag/v6.0.0)
+- [Portable Windows release and checksums](https://github.com/fedeclavero/doc-compression-skill/releases/tag/v6.1.0)
 - [Skill and review procedure](https://fedeclavero.github.io/doc-compression-skill/SKILL.md)
 
 ## Reference

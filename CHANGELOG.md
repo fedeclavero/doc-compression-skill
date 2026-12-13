@@ -1,5 +1,11 @@
 # Changelog
 
+## 6.1.0
+
+- One standalone Rust executable for all 28 commands on Windows, Linux and WSL. The CLI embeds a contract generated with Cli-craft 0.2 and calls the editing engine directly.
+- `docpress schema`, typed flags, JSON stdin, dry runs, field selection and verified exports work without a separate client. `docpress-cli` remains a compatibility alias.
+- Upgrade the skill alongside the executable. Existing DocPress 6 workspaces, `setup` and `manifest` remain supported.
+
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ## Sin publicar

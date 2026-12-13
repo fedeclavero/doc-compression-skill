@@ -1,4 +1,5 @@
 #![forbid(unsafe_code)]
+mod client;
 mod project;
 
 use clap::{Arg, ArgMatches, Command};
@@ -11,8 +12,9 @@ const MANIFEST: &str = include_str!("../../../docpress.json");
 // Keep the executable's flags and the Cli-craft contract in one place.
 fn command(manifest: &Value) -> Command {
     let mut root = Command::new("docpress")
-        .version("6.0.0")
-        .about("DocPress: extractive editing for Cli-craft")
+        .version("6.1.0")
+        .about("DocPress · Extractive editing and review")
+        .after_help("Use docpress schema [COMMAND] for typed flags. All 28 operations support --params JSON, --stdin, --dry-run, --fields and --max-bytes.")
         .arg(
             Arg::new("json")
                 .long("json")
@@ -30,7 +32,7 @@ fn command(manifest: &Value) -> Command {
             Command::new(name.clone()).about(spec["summary"].as_str().unwrap().to_owned());
         for (key, param) in spec["params"].as_object().unwrap() {
             let mut arg = Arg::new(key.clone())
-                .long(key.clone())
+                .long(key.replace('_', "-"))
                 .value_name(param["type"].as_str().unwrap().to_owned())
                 .required(param["required"] == true);
             if let Some(default) = param["default"].as_str() {
@@ -62,7 +64,7 @@ fn run(name: &str, args: &ArgMatches, manifest: &Value) -> Result<Value, Error> 
             } else {
                 project::save(path, MANIFEST.as_bytes(), false)?;
             }
-            Ok(json!({"manifest":path,"binary":"docpress","version":"6.0.0"}))
+            Ok(json!({"manifest":path,"binary":"docpress","version":"6.1.0"}))
         }
         "capabilities" => Ok(extract::probe_capabilities()),
         _ => project::run(name, args),
@@ -71,6 +73,18 @@ fn run(name: &str, args: &ArgMatches, manifest: &Value) -> Result<Value, Error> 
 
 fn main() {
     let manifest: Value = serde_json::from_str(MANIFEST).unwrap();
+    let args: Vec<_> = std::env::args().skip(1).collect();
+    let first = args
+        .iter()
+        .find(|arg| arg.as_str() != "--json")
+        .map(String::as_str);
+    if !matches!(
+        first,
+        None | Some("setup" | "manifest" | "help" | "-V" | "--version")
+    ) {
+        client::main();
+        return;
+    }
     let mut cmd = command(&manifest);
     let args = cmd.get_matches_mut();
     let Some((name, sub)) = args.subcommand() else {
