@@ -1,8 +1,8 @@
 # DocPress
 
-> DocPress is a Rust CLI and agent skill for extractive document compression. The user or agent chooses exact cuts. Cli-craft runs typed commands. DocPress applies edits, checks protected spans and validates review evidence before exporting an edited short copy.
+> DocPress is a Rust CLI and agent skill for extractive document compression. The user or agent chooses exact cuts. The generated docpress-cli client runs typed commands on Linux. DocPress applies edits, checks protected spans and validates review evidence before exporting an edited short copy.
 
-DocPress 6.0.0 uses Cli-craft 0.1.0. The Windows x64 ZIP includes both executables, Poppler, Pandoc and Tesseract with Spanish and English data. PDF export on Windows uses Microsoft Edge. Linux setup builds from source. DocPress itself runs locally without a model or API key. A connected agent may send passages to its provider.
+On Linux, Cli-craft 0.2.0 generates docpress-cli once from the DocPress 6.0.0 manifest. Use docpress-cli schema to list 28 commands. The Windows 6.0.0 bundle uses Cli-craft 0.1.0. The Windows x64 ZIP includes both executables, Poppler, Pandoc and Tesseract with Spanish and English data. PDF export on Windows uses Microsoft Edge. Linux setup builds from source. DocPress itself runs locally without a model or API key. A connected agent may send passages to its provider.
 
 ## First run
 

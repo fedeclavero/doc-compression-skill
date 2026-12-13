@@ -71,45 +71,24 @@ cargo --version
 cc --version
 ```
 
-For binaries you found, check `--version`. Reuse a working version with the
-commands below. The tested pair is Cli-craft 0.1.0 and DocPress 6.0.0. The old
-`cli-anything-docpress` command can coexist. Don't remove it or overwrite an
-unrelated executable. Use a current stable [Rust toolchain](https://rustup.rs/)
-with Cargo, Git and a linker. Get permission before installing missing system
-packages. These instructions target Linux, including a Linux shell in WSL.
+Use DocPress 6.0.0 and Cli-craft 0.2.0 on Linux and WSL. You need stable Rust, Cargo, Git, CMake and a C toolchain. Check installed versions first. Compare the installed schema with the manifest before regenerating a client. The generator refuses to overwrite existing paths.
 
-### Install only the missing parts
+### Generate the client once
 
-Install for the current user, without sudo. Skip the first line if Cli-craft
-is available. Use a fresh checkout directory or inspect an existing checkout
-before building it. Never discard local edits.
+Start in a new folder and install missing components for your user. Generation compiles the independent project in `~/cli-projects/docpress-cli` and tests the executable before installation. The shared skill links to this checkout. Keep the checkout and preserve local edits.
 
 ```sh
-cargo install --git https://github.com/fedeclavero/Cli-craft.git --tag v0.1.0 --locked cli-craft
-git clone --branch v6.0.0 https://github.com/fedeclavero/doc-compression-skill.git
+export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
+cargo install --git https://github.com/fedeclavero/Cli-craft.git --tag v0.2.0 --locked cli-craft
+git clone https://github.com/fedeclavero/doc-compression-skill.git
 cd doc-compression-skill
 cargo install --path core-rs --bin docpress --locked
+cli-craft generate --app core-rs/docpress.json --name docpress-cli --install
+mkdir -p "$HOME/.agents/skills"
+ln -sT "$PWD/skills/docpress" "$HOME/.agents/skills/docpress"
 ```
 
-If Cargo's bin directory is missing from PATH, check the install location.
-For a default installation use `export PATH="$HOME/.cargo/bin:$PATH"` in this
-shell. Ask before changing shell startup files. If installation fails, report
-the actual error. Don't retry with --force.
-
-Install [SKILL.md](https://github.com/fedeclavero/doc-compression-skill/blob/master/skills/docpress/SKILL.md)
-in the current agent's user skills folder. For agents using ~/.agents/skills,
-run the following from the checkout. If a file already exists, compare the
-two versions and preserve local changes.
-
-```sh
-mkdir -p "$HOME/.agents/skills/docpress"
-cp -n skills/docpress/SKILL.md "$HOME/.agents/skills/docpress/SKILL.md"
-cmp skills/docpress/SKILL.md "$HOME/.agents/skills/docpress/SKILL.md"
-```
-
-If the agent has a different skills directory, substitute it. If it cannot
-install skills, report that and use the repository instructions directly.
-A new chat may be necessary for skill discovery.
+Agents with access to this PATH can use `docpress-cli`. Link the same skill into agent-specific folders as needed. Document editing only requires the generated client and the `docpress` engine.
 
 ### Verify in an empty directory
 
@@ -117,17 +96,16 @@ A new chat may be necessary for skill discovery.
 cli-craft --version
 docpress --version
 work=$(mktemp -d) && cd "$work"
-docpress setup
-cli-craft app validate --manifest docpress.json --json
-cli-craft app run --manifest docpress.json --command capabilities --json
+docpress-cli schema
+docpress-cli capabilities --json
 printf '%s\n' 'The catalog, as we have already mentioned, contains 42 maps from the nineteenth century.' > chapter.md
-cli-craft app run --manifest docpress.json --command init --params '{"source":"chapter.md"}' --json
-cli-craft app run --manifest docpress.json --command next --json
-cli-craft app run --manifest docpress.json --command delete --params '{"block":"b00001","match":", as we have already mentioned,","reason":"Remove the aside"}' --json
-cli-craft app run --manifest docpress.json --command diff --json
+docpress-cli init --params '{"source":"chapter.md"}' --json
+docpress-cli next --json
+docpress-cli delete --params '{"block":"b00001","match":", as we have already mentioned,","reason":"Remove the aside"}' --json
+docpress-cli diff --json
 ```
 
-Check each exit code and parse the JSON in the outer `stdout` string. The sample
+Check each exit code and read the JSON response directly. The sample
 goes from 14 words to 9. Verify that the diff retains “42 maps from the
 nineteenth century”. The original must remain unchanged. No API key or PDF
 software is needed for this test. Use Poppler for PDF input, Chrome/Chromium

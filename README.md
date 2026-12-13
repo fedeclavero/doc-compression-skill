@@ -47,21 +47,20 @@ DocPress runs locally without an API key. Your agent may send passages to its mo
 
 ## Use the CLI
 
-Start in a new folder containing a copy of your input. This example uses the direct CLI for extraction and Cli-craft for the first passage.
+On Linux and WSL, [generate the client with Cli-craft 0.2.0](get-started.md#linux-and-wsl) once. The agent uses `docpress-cli` and the Rust engine `docpress` directly. Start in a fresh folder with a copy of the document.
 
 ```sh
-docpress setup
-cli-craft app validate --manifest docpress.json --json
-docpress init --source chapter.pdf
-cli-craft app run --manifest docpress.json --command next --full --json
+docpress-cli schema init
+docpress-cli init --source chapter.pdf
+docpress-cli next --fields blocks
 ```
 
-[SKILL.md](skills/docpress/SKILL.md) describes the editing and review process. [docpress.json](core-rs/docpress.json) defines all 28 typed commands. Cli-craft checks parameters and paths, runs DocPress directly and verifies PDF and DOCX signatures. Parse the JSON string in the result’s `stdout` field.
+[SKILL.md](skills/docpress/SKILL.md) describes review. [docpress.json](core-rs/docpress.json) defines all 28 typed commands. The client validates arguments and file signatures and returns JSON directly. On Windows follow the portable ZIP guide.
 
 ```mermaid
 flowchart LR
-    A[Agent and SKILL.md] --> B[Cli-craft]
-    M[docpress.json] --> B
+    A[Agent and SKILL.md] --> B[docpress-cli]
+    M[docpress.json] --> G[Cli-craft 0.2.0] -->|generates| B
     B --> C[DocPress Rust CLI]
     C --> D[Workspace and diff]
     D --> E{Review edited text}

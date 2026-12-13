@@ -72,45 +72,24 @@ cargo --version
 cc --version
 ```
 
-Consultá `--version` para los programas encontrados. Reutilizá las instalaciones
-compatibles. Probamos Cli-craft 0.1.0 y DocPress 6.0.0. El comando anterior,
-`cli-anything-docpress`, puede coexistir. Conservá esa instalación. Usá Git,
-un [Rust estable reciente](https://rustup.rs/) con Cargo y un enlazador de C.
-Si faltan paquetes del sistema, explicá cuáles y pedí permiso para instalarlos.
-Estos pasos son para Linux, incluido un entorno Linux en WSL.
+Para Linux y WSL usá DocPress 6.0.0 y Cli-craft 0.2.0. Necesitás Rust estable, Cargo, Git, CMake y un compilador de C. Verificá las versiones instaladas. Si ya tenés el cliente, compará su esquema con el manifiesto antes de regenerarlo. El generador protege las rutas existentes.
 
-### Instalá solo lo que falte
+### Generá el cliente una vez
 
-Usá la cuenta actual, sin sudo. Si ya está Cli-craft, omití la primera línea.
-Antes de reutilizar una copia del repositorio revisá su procedencia y conservá
-los cambios locales.
+Desde una carpeta nueva, instalá lo que falte para tu usuario. La generación compila el proyecto independiente en `~/cli-projects/docpress-cli` y verifica el ejecutable antes de instalarlo. La skill compartida queda enlazada al repositorio. Conservá el checkout y cualquier cambio local.
 
 ```sh
-cargo install --git https://github.com/fedeclavero/Cli-craft.git --tag v0.1.0 --locked cli-craft
-git clone --branch v6.0.0 https://github.com/fedeclavero/doc-compression-skill.git
+export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
+cargo install --git https://github.com/fedeclavero/Cli-craft.git --tag v0.2.0 --locked cli-craft
+git clone https://github.com/fedeclavero/doc-compression-skill.git
 cd doc-compression-skill
 cargo install --path core-rs --bin docpress --locked
+cli-craft generate --app core-rs/docpress.json --name docpress-cli --install
+mkdir -p "$HOME/.agents/skills"
+ln -sT "$PWD/skills/docpress" "$HOME/.agents/skills/docpress"
 ```
 
-Si falta la carpeta bin de Cargo en el PATH, comprobá el destino de instalación.
-Para el destino habitual, usá `export PATH="$HOME/.cargo/bin:$PATH"` en esa
-sesión. Consultá antes de editar archivos de inicio de la terminal. Si falla la
-instalación, explicá el error. Evitá forzar el reemplazo de otros programas.
-
-Instalá [SKILL.md](https://github.com/fedeclavero/doc-compression-skill/blob/master/skills/docpress/SKILL.md)
-en el directorio de skills de tu agente. Desde el repositorio, para agentes que
-usan ~/.agents/skills, ejecutá estos pasos. Si ya hay un archivo, compará ambas
-versiones y conservá los cambios del usuario.
-
-```sh
-mkdir -p "$HOME/.agents/skills/docpress"
-cp -n skills/docpress/SKILL.md "$HOME/.agents/skills/docpress/SKILL.md"
-cmp skills/docpress/SKILL.md "$HOME/.agents/skills/docpress/SKILL.md"
-```
-
-Adaptá la ruta si tu agente usa otro directorio. Si no admite skills, indicá esa
-limitación y leé directamente las instrucciones del repo. Algunos agentes
-necesitan una conversación nueva para reconocer la skill.
+Todos los agentes con acceso al PATH pueden usar `docpress-cli`. Enlazá la misma skill desde el directorio de cada agente que lo requiera. Para editar documentos solo necesitás el cliente generado y el motor `docpress`.
 
 ### Verificá el flujo en una carpeta vacía
 
@@ -118,17 +97,16 @@ necesitan una conversación nueva para reconocer la skill.
 cli-craft --version
 docpress --version
 work=$(mktemp -d) && cd "$work"
-docpress setup
-cli-craft app validate --manifest docpress.json --json
-cli-craft app run --manifest docpress.json --command capabilities --json
+docpress-cli schema
+docpress-cli capabilities --json
 printf '%s\n' 'The catalog, as we have already mentioned, contains 42 maps from the nineteenth century.' > chapter.md
-cli-craft app run --manifest docpress.json --command init --params '{"source":"chapter.md"}' --json
-cli-craft app run --manifest docpress.json --command next --json
-cli-craft app run --manifest docpress.json --command delete --params '{"block":"b00001","match":", as we have already mentioned,","reason":"Remove the aside"}' --json
-cli-craft app run --manifest docpress.json --command diff --json
+docpress-cli init --params '{"source":"chapter.md"}' --json
+docpress-cli next --json
+docpress-cli delete --params '{"block":"b00001","match":", as we have already mentioned,","reason":"Remove the aside"}' --json
+docpress-cli diff --json
 ```
 
-Verificá los códigos de salida y leé el JSON contenido en el campo `stdout`.
+Verificá los códigos de salida y leé directamente la respuesta JSON.
 La frase pasa de 14 a 9 palabras. El cambio conserva “42 maps from the
 nineteenth century” y deja intacto el original. Esta prueba funciona sin claves
 de API ni herramientas para PDF. Para leer PDF usá Poppler. Para exportar PDF

@@ -2,6 +2,10 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
+## Sin publicar
+
+- En Linux y WSL, Cli-craft 0.2.0 genera el cliente independiente `docpress-cli` con 28 comandos. Las pruebas recorren el flujo de edición, revisión y exportación con ese cliente. El ZIP de Windows 6.0.0 mantiene su instalación portátil.
+
 ## [6.0.0] — 2026-12-11
 
 - DocPress usa Cli-craft y un ejecutable nativo con 28 comandos definidos en un manifiesto común.

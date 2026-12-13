@@ -19,8 +19,12 @@ jobs:
         run: |
           cargo test --locked --manifest-path core-rs/Cargo.toml
           cargo install --locked --path core-rs --bin docpress
-          cargo install --locked --git https://github.com/fedeclavero/Cli-craft.git --tag v0.1.0 cli-craft
-      - name: Run DocPress through Cli-craft
+          cargo install --locked --git https://github.com/fedeclavero/Cli-craft.git --tag v0.2.0 cli-craft
+      - name: Generate the standalone Linux client
+        run: |
+          cli-craft generate --app core-rs/docpress.json --name docpress-cli --install
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Verify the generated client against DocPress
         run: |
           cli-craft app validate --manifest core-rs/docpress.json --json
           python3 -m unittest discover -s tests -v

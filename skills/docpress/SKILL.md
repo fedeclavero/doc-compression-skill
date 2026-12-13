@@ -27,25 +27,24 @@ $env:Path = "$env:LOCALAPPDATA\DocPress\6.0.0;$env:Path".
 Use a new local NTFS workspace. In Windows PowerShell pass JSON via stdin, for
 example after setup, '{"source":"chapter.pdf"}' | cli-craft app run --manifest docpress.json --command init --stdin --json.
 Set $OutputEncoding = [System.Text.UTF8Encoding]::new($false) when piping UTF-8.
-Use the same stdin pattern for the shell examples below.
+On Windows use the portable package's skill. For the examples below replace
+`docpress-cli COMMAND` with `cli-craft app run --manifest docpress.json --command COMMAND`
+and parse the JSON string inside `stdout`.
 
-Check `cli-craft --version` and `docpress --version`. For installation see
-[the setup guide](https://fedeclavero.github.io/doc-compression-skill/get-started.md).
-Use the Rust executable `docpress` and the Cli-craft manifest it provides.
+On Linux and WSL use the [setup guide](https://fedeclavero.github.io/doc-compression-skill/get-started.md)
+to generate the client once with Cli-craft 0.2.0. Keep the Rust engine on PATH.
+In each fresh workspace call the installed client directly.
 
 ```sh
-docpress setup
-cli-craft app validate --manifest docpress.json --json
-cli-craft app run --manifest docpress.json --command capabilities --json
-cli-craft app run --manifest docpress.json --command init --params '{"source":"chapter.pdf"}' --json
-cli-craft app run --manifest docpress.json --command next --json --full
+docpress-cli schema init
+docpress-cli capabilities
+docpress-cli init --source chapter.pdf
+docpress-cli next
 ```
 
-For each operation, substitute its name after `--command` and pass an object to
-`--params`. Paths are relative to the current workspace. Run `docpress manifest`
-for all arguments and defaults. Cli-craft returns a JSON envelope. Check the exit
-status and parse the JSON string in `stdout` once. On error inspect stderr. Use
-`--dry-run` on Cli-craft to see the argument list without starting DocPress.
+Pass a JSON object via `--params` or `--stdin`. Use `--dry-run` to validate input.
+Read JSON directly and check exit status. For verified PDF and DOCX output, check
+`path`, `bytes` and the nested `result`. Inspect stderr on failure. Use relative paths.
 
 The project defaults to `study.docpress`. For a second document pass a distinct
 `project` directory on every operation. An existing project can be resumed with
@@ -89,7 +88,7 @@ Run `diff` (optionally pass a block ID) and compare the candidate against the
 original. Use `draft-pdf` or `export-html` with `"mode":"side-by-side"` for inspection.
 
 ```sh
-cli-craft app run --manifest docpress.json --command review-template --params '{"output":"review.json"}' --json
+docpress-cli review-template --params '{"output":"review.json"}' --json
 ```
 
 Fill in the template **only after reading the changes**. Preserve the hashes.
@@ -101,9 +100,8 @@ auto-approve a template. Identify your review as agent_comparison unless a
 different reviewer actually checked it.
 
 ```sh
-cli-craft app run --manifest docpress.json --command review-submit --params '{"review":"review.json"}' --json
-cli-craft app run --manifest docpress.json --command export-pdf --params '{"output":"chapter-short.pdf"}' --json
-cli-craft preview capture --app docpress --recipe compressed --artifact chapter-short.pdf --out-root previews --json
+docpress-cli review-submit --params '{"review":"review.json"}' --json
+docpress-cli export-pdf --params '{"output":"chapter-short.pdf"}' --json
 ```
 
 Default to a fresh PDF with original styling. Use HTML, Markdown or DOCX when

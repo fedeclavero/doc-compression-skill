@@ -118,7 +118,7 @@ def install():
 <h2>{t("Ask for a shorter copy","Pedí una copia más corta")}</h2><p>{t("Put a copy of your document in a new folder your agent can access. Try this request.", "Guardá una copia del documento en una carpeta nueva a la que pueda acceder tu agente. Probá con este pedido.")}</p>
 <pre>{t("Use DocPress on chapter.pdf. Cut repetition, keep every definition and citation, and show me the changes before you export a new PDF.", "Usá DocPress con capitulo.pdf. Sacá las repeticiones, conservá las definiciones y citas, y mostrame los cambios antes de exportar un PDF nuevo.")}</pre>
 <h2>Linux / WSL</h2>
-<p>{t("The same agent prompt works on Linux. Building from source requires Git, Cargo, stable Rust and a linker. Check the guide for optional PDF and OCR tools.", "El mismo prompt sirve para Linux. Para compilar necesitás Git, Cargo, Rust estable y un enlazador. La guía detalla los programas opcionales para PDF y OCR.")}</p>
+<p>{t("On Linux, Cli-craft 0.2.0 generates docpress-cli once. Your agent then calls the 28 commands directly. Building requires Git, CMake, Cargo, stable Rust and a C toolchain. Check the guide for optional PDF and OCR tools.", "En Linux, Cli-craft 0.2.0 genera docpress-cli una vez. Tu agente usa los 28 comandos directamente. Para compilar necesitás Git, CMake, Cargo, Rust estable y un compilador de C. La guía detalla los programas opcionales para PDF y OCR.")}</p>
 <a href="{BASE}{t('get-started.md','get-started.es.md')}">{t("Read the full installation guide","Leer la guía completa")} →</a></section>"""
 
 
@@ -128,11 +128,9 @@ def example():
 <h1>{t("What changed in the catalog?","¿Qué cambió en el catálogo?")}</h1><p class="lede">{t("An editor wants a shorter sentence. A reader still needs to know which collection it describes, how many maps it contains and their date.", "Se busca una frase más corta. El lector necesita saber de qué colección se habla, cuántos mapas contiene y de qué época son.")}</p></div>{image("review","")}</section>
 {sample()}
 <section class="manual" id="files"><h2>{t("Reproduce the edit","Reproducí la edición")}</h2>
-<p>{t("After setup, save these three files in a new folder. Keep the original line endings. Open a terminal in that folder with DocPress and Cli-craft on PATH.", "Tras la instalación, guardá los tres archivos en una carpeta nueva. Conservá los saltos de línea. Abrí una terminal ahí con DocPress y Cli-craft en el PATH.")}</p>
+<p>{t("After setup, save these three files in a new folder. Keep the original line endings. Open a terminal in that folder with DocPress on PATH.", "Tras la instalación, guardá los tres archivos en una carpeta nueva. Conservá los saltos de línea. Abrí una terminal ahí con DocPress en el PATH.")}</p>
 <div class="files">{files}</div>
-<pre>docpress setup
-cli-craft app validate --manifest docpress.json --json
-docpress init --source chapter.md
+<pre>docpress init --source chapter.md
 docpress apply --plan plan.json
 docpress diff</pre>
 <h3>{t("Check the reader’s answer","Comprobá la respuesta del lector")}</h3>
@@ -156,10 +154,11 @@ def commands():
 <div><p>{t(spec["summary"],ES[name])}</p>{" · ".join(params)}</div></article>""")
     return f"""<section class="reference"><p class="eyebrow">DocPress 6 · Cli-craft</p>
 <h1>{t("Command reference","Referencia de comandos")}</h1>
-<p class="lede">{t("Run docpress setup in an empty workspace to write the manifest. Each of its 28 commands accepts a JSON object through Cli-craft. An asterisk marks a required parameter.", "Ejecutá docpress setup en una carpeta vacía para crear el manifiesto. Cada uno de sus 28 comandos acepta un objeto JSON mediante Cli-craft. El asterisco indica un parámetro obligatorio.")}</p>
-<pre>docpress setup
-cli-craft app run --manifest docpress.json --command capabilities --json</pre>
-<p>{t("Use relative paths. Pass arguments with --stdin or --params. Check the exit code and parse the JSON string in stdout. Add --dry-run to inspect the command before execution.", "Usá rutas relativas. Pasá los argumentos con --stdin o --params. Comprobá el código de salida e interpretá la cadena JSON de stdout. Agregá --dry-run para inspeccionar el comando antes de ejecutarlo.")}</p>
+<p class="lede">{t("On Linux and WSL, Cli-craft 0.2.0 generates a client from the DocPress manifest. Use its 28 commands directly after installation. An asterisk marks required inputs.", "En Linux y WSL, Cli-craft 0.2.0 genera un cliente a partir del manifiesto de DocPress. Tras instalarlo podés usar sus 28 comandos directamente. El asterisco marca los parámetros obligatorios.")}</p>
+<pre>docpress-cli schema init
+docpress-cli capabilities
+docpress-cli init --source chapter.md --dry-run</pre>
+<p>{t("Pass JSON with --stdin or --params. On Windows use the commands in the portable ZIP guide.", "Pasá JSON con --stdin o --params. En Windows usá los comandos de la guía del ZIP portátil.")} <a href="{prefix}install/">{t("Installation","Instalación")}</a></p>
 <div class="files"><a href="{BASE}docpress.json">docpress.json</a><a href="{BASE}SKILL.md">SKILL.md</a></div><br>
 <label hidden>{t("Filter commands","Filtrar comandos")}<input type="search" id="filter" placeholder="export-pdf"></label>
 <p hidden id="empty" role="status">{t("No matches. Try another command or parameter.","Sin resultados. Probá con otro comando o parámetro.")}</p>

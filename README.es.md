@@ -47,16 +47,15 @@ DocPress funciona localmente sin clave de API. Tu agente puede enviar fragmentos
 
 ## Usar la terminal
 
-En una carpeta nueva con una copia del documento, ejecutá estos comandos.
+En Linux y WSL, [generá el cliente con Cli-craft 0.2.0](get-started.es.md#linux-y-wsl) una vez. El agente usa `docpress-cli` y el motor Rust `docpress` directamente. Desde una carpeta nueva con una copia del documento
 
 ```sh
-docpress setup
-cli-craft app validate --manifest docpress.json --json
-docpress init --source capitulo.pdf
-cli-craft app run --manifest docpress.json --command next --full --json
+docpress-cli schema init
+docpress-cli init --source chapter.pdf
+docpress-cli next --fields blocks
 ```
 
-[SKILL.md](skills/docpress/SKILL.md) describe el flujo de revisión. [docpress.json](core-rs/docpress.json) define 28 comandos. Cli-craft valida los parámetros, ejecuta DocPress y verifica las firmas de PDF y DOCX. Leé el JSON del campo `stdout`.
+[SKILL.md](skills/docpress/SKILL.md) explica la revisión. [docpress.json](core-rs/docpress.json) define 28 comandos. El cliente valida argumentos y firmas de archivo y devuelve JSON directamente. En Windows seguí la guía del ZIP portátil.
 
 ### Migración desde v5
 
