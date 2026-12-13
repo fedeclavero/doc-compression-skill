@@ -11,6 +11,8 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
+          # Compare the published bundle with its own skill, even as master evolves.
+          ref: v6.0.0
           persist-credentials: false
       - name: Download and verify the published archive in Windows PowerShell
         shell: powershell
