@@ -8,13 +8,13 @@ the local steps. A sandbox installation won't install anything on their PC.
 
 Use a regular PowerShell session. If the user extracted the ZIP, set $dir to
 that folder and skip to the second block. Check existing versions and preserve
-local files. For a new installation download the [portable release](https://github.com/fedeclavero/doc-compression-skill/releases/tag/v6.1.0)
+local files. For a new installation download the [portable release](https://github.com/erwin-rs/doc-compression-skill/releases/tag/v6.1.0)
 and verify its SHA-256. No Rust, Python or system package installation is needed.
 
 ```powershell
 $ErrorActionPreference = 'Stop'
 $dir = Join-Path $env:LOCALAPPDATA 'DocPress\6.1.0'
-$base = 'https://github.com/fedeclavero/doc-compression-skill/releases/download/v6.1.0'
+$base = 'https://github.com/erwin-rs/doc-compression-skill/releases/download/v6.1.0'
 $zip = Join-Path $env:TEMP ("DocPress-" + [guid]::NewGuid() + ".zip")
 if (Test-Path -LiteralPath $dir) { throw "Check the existing installation first" }
 & { $ProgressPreference = 'SilentlyContinue'; Invoke-WebRequest "$base/DocPress-Windows-x64.zip" -UseBasicParsing -OutFile $zip }
@@ -62,7 +62,7 @@ the sample review on other text. Stop here on Windows.
 Check `docpress --version`. For versions before 6.1, notify the user and offer to update the executable and skill. Preserve existing projects and local changes. No generator or separate client is required. From a fresh folder with Git, stable Rust, Cargo and a C compiler, run the following.
 
 ```sh
-git clone https://github.com/fedeclavero/doc-compression-skill.git
+git clone https://github.com/erwin-rs/doc-compression-skill.git
 cd doc-compression-skill
 cargo install --locked --path core-rs --bin docpress
 export PATH="$HOME/.cargo/bin:$PATH"
@@ -96,5 +96,5 @@ the requested languages for OCR. Report missing tools relevant to the user's tas
 
 Report the paths, versions, skill location and observed test result. For real
 documents start a fresh workspace, use the skill's review process, and never
-reuse this example's review. See the [worked example](https://fedeclavero.github.io/doc-compression-skill/example/)
-and [command reference](https://fedeclavero.github.io/doc-compression-skill/commands/).
+reuse this example's review. See the [worked example](https://erwin-rs.github.io/doc-compression-skill/example/)
+and [command reference](https://erwin-rs.github.io/doc-compression-skill/commands/).

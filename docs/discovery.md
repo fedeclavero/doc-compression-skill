@@ -12,28 +12,28 @@ The discovery contribution was developed separately from the core implementation
 
 ## Observed baseline — 2026-10-01, approximately 15:16–15:20 UTC
 
-Environment: Linux, Node/npm through `npx`; `npx --yes skills@latest --version` returned **1.7.0**. The first three queries and remote listing used `@latest`, resolved to that version; the last two searches explicitly used `@1.7.0`. Results below concern `fedeclavero/doc-compression-skill@doc-compression` only.
+Environment: Linux, Node/npm through `npx`; `npx --yes skills@latest --version` returned **1.7.0**. The first three queries and remote listing used `@latest`, resolved to that version; the last two searches explicitly used `@1.7.0`. Results below concern `erwin-rs/doc-compression-skill@doc-compression` only.
 
 | Query passed to `skills find` | Observed target result |
 | --- | --- |
 | `doc-compression` | Present, 20th of 20 displayed results. |
 | `text compression` | Absent from 20 displayed results. |
 | `compresión` | Absent from 20 displayed results. |
-| `doc-compression --owner fedeclavero` | Present; sole displayed result. |
+| `doc-compression --owner erwin-rs` | Present; sole displayed result. |
 | `extractive compression` | Absent from 20 displayed results. |
 
 The two matching searches displayed **6 installs** for this skill. This is a CLI-reported snapshot, not independently audited adoption, unique users or evidence of quality. Other projects' counts are deliberately omitted. The first result for the broad `doc-compression` query was `mattpocock/skills@grill-with-docs`, illustrating that the query is not an exact-name-only lookup.
 
 All five commands exited successfully. A missing result only means absence from the returned list, not absence from the entire index. The inspected upstream client requests 20 results and sorts returned entries by installs; this does not expose the server's matching algorithm. A low position in this output is not a measured Google ranking or semantic-quality score.
 
-The [skill detail URL](https://skills.sh/fedeclavero/doc-compression-skill/doc-compression) was emitted by the CLI. The web-reading tool could not open that page during this check; that is not evidence of an HTTP 404 or a broken listing. The skills.sh homepage, docs, CLI reference and FAQ were readable. General web search indexing, traffic, query volumes and keyword difficulty were not measured.
+The [skill detail URL](https://skills.sh/erwin-rs/doc-compression-skill/doc-compression) was emitted by the CLI. The web-reading tool could not open that page during this check; that is not evidence of an HTTP 404 or a broken listing. The skills.sh homepage, docs, CLI reference and FAQ were readable. General web search indexing, traffic, query volumes and keyword difficulty were not measured.
 
 ### Installation check
 
 Executed:
 
 ```bash
-npx --yes skills@latest add fedeclavero/doc-compression-skill --list
+npx --yes skills@latest add erwin-rs/doc-compression-skill --list
 ```
 
 Result: repository cloned for inspection, **one available skill**, named `doc-compression`; CLI suggested `--skill <name>` for selection. Despite an initial generic “installing non-interactively” status line, this was a listing operation. No actual installation or end-to-end agent run was used as a discovery test.
@@ -41,7 +41,7 @@ Result: repository cloned for inspection, **one available skill**, named `doc-co
 Published installation syntax:
 
 ```bash
-npx skills add fedeclavero/doc-compression-skill --skill doc-compression
+npx skills add erwin-rs/doc-compression-skill --skill doc-compression
 ```
 
 This obtains the contents of the remote default branch. The README also gives `npx skills add . --skill doc-compression` for this checkout. These forms are documented upstream; the remote source and skill name were confirmed with `--list`.
@@ -53,9 +53,9 @@ DISABLE_TELEMETRY=1 npx --yes skills@1.7.0 --version
 DISABLE_TELEMETRY=1 npx --yes skills@1.7.0 find doc-compression
 DISABLE_TELEMETRY=1 npx --yes skills@1.7.0 find 'text compression'
 DISABLE_TELEMETRY=1 npx --yes skills@1.7.0 find 'compresión'
-DISABLE_TELEMETRY=1 npx --yes skills@1.7.0 find doc-compression --owner fedeclavero
+DISABLE_TELEMETRY=1 npx --yes skills@1.7.0 find doc-compression --owner erwin-rs
 DISABLE_TELEMETRY=1 npx --yes skills@1.7.0 find 'extractive compression'
-DISABLE_TELEMETRY=1 npx --yes skills@1.7.0 add fedeclavero/doc-compression-skill --list
+DISABLE_TELEMETRY=1 npx --yes skills@1.7.0 add erwin-rs/doc-compression-skill --list
 ```
 
 Pinning the client does not freeze the remote search index. Record UTC time, CLI version, displayed result count and target presence each time. The initial `@latest` checks used default telemetry; the two explicitly pinned searches disabled it. Future measurement commands above disable it throughout. Do not repeat installations to manufacture popularity.

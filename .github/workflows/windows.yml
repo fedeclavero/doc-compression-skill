@@ -51,5 +51,5 @@ jobs:
           unzip -tq DocPress-Windows-x64.zip
           gh release create v6.1.0 --repo "$GITHUB_REPOSITORY" --verify-tag --latest \
             --title "DocPress 6.1.0 · Standalone CLI" \
-            --notes 'Use docpress directly for all 28 commands on Windows, Linux and WSL. The portable ZIP includes the docpress-cli compatibility alias and document tools. Upgrade the skill alongside the executable. Existing DocPress 6 workspaces remain supported. [Setup and verification](https://fedeclavero.github.io/doc-compression-skill/get-started.md)' \
+            --notes 'Use docpress directly for all 28 commands on Windows, Linux and WSL. The portable ZIP includes the docpress-cli compatibility alias and document tools. Upgrade the skill alongside the executable. Existing DocPress 6 workspaces remain supported. [Setup and verification](https://erwin-rs.github.io/doc-compression-skill/get-started.md)' \
             DocPress-Windows-x64.zip SHA256SUMS.txt

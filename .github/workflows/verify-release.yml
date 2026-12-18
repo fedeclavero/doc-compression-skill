@@ -19,7 +19,7 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $dir = Join-Path $env:LOCALAPPDATA 'DocPress\6.1.0'
-          $base = 'https://github.com/fedeclavero/doc-compression-skill/releases/download/v6.1.0'
+          $base = 'https://github.com/erwin-rs/doc-compression-skill/releases/download/v6.1.0'
           $zip = Join-Path $env:TEMP ("DocPress-" + [guid]::NewGuid() + ".zip")
           Write-Host "Downloading the release"
           & { $ProgressPreference = 'SilentlyContinue'; Invoke-WebRequest "$base/DocPress-Windows-x64.zip" -UseBasicParsing -OutFile $zip }

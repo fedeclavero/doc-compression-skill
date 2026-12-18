@@ -9,13 +9,13 @@ comandos y pasale los pasos locales. Una instalación remota no cambia su PC.
 Usá PowerShell sin permisos de administrador. Si el usuario ya extrajo el ZIP,
 asigná su ruta a $dir y saltá al segundo bloque. Si ya hay una instalación,
 comprobá versiones y conservá los archivos del usuario. Para una instalación nueva
-descargá la [versión portátil](https://github.com/fedeclavero/doc-compression-skill/releases/tag/v6.1.0)
+descargá la [versión portátil](https://github.com/erwin-rs/doc-compression-skill/releases/tag/v6.1.0)
 y verificá su SHA-256. No instales Rust, Python ni paquetes del sistema.
 
 ```powershell
 $ErrorActionPreference = 'Stop'
 $dir = Join-Path $env:LOCALAPPDATA 'DocPress\6.1.0'
-$base = 'https://github.com/fedeclavero/doc-compression-skill/releases/download/v6.1.0'
+$base = 'https://github.com/erwin-rs/doc-compression-skill/releases/download/v6.1.0'
 $zip = Join-Path $env:TEMP ("DocPress-" + [guid]::NewGuid() + ".zip")
 if (Test-Path -LiteralPath $dir) { throw "Check the existing installation first" }
 & { $ProgressPreference = 'SilentlyContinue'; Invoke-WebRequest "$base/DocPress-Windows-x64.zip" -UseBasicParsing -OutFile $zip }
@@ -63,7 +63,7 @@ SKILL.md. No uses la revisión de ejemplo en otro texto. En Windows terminá ac�
 Usá `docpress --version`. Si encontrás una versión anterior a 6.1, avisale al usuario y ofrecé actualizar el ejecutable y la skill. Conservá los proyectos y cualquier cambio local. Ya no hace falta generar un cliente ni instalar Cli-craft. Desde una carpeta nueva con Git, Rust estable, Cargo y un compilador de C, ejecutá lo siguiente.
 
 ```sh
-git clone https://github.com/fedeclavero/doc-compression-skill.git
+git clone https://github.com/erwin-rs/doc-compression-skill.git
 cd doc-compression-skill
 cargo install --locked --path core-rs --bin docpress
 export PATH="$HOME/.cargo/bin:$PATH"
@@ -98,5 +98,5 @@ OCR usa Tesseract con los idiomas requeridos.
 Informá las rutas, versiones, ubicación de la skill, resultados observados y
 dependencias que falten para el trabajo solicitado. Para un documento real,
 empezá en otra carpeta, seguí la revisión de la skill y generá evidencia propia.
-Consultá el [ejemplo](https://fedeclavero.github.io/doc-compression-skill/es/example/)
-y los [comandos](https://fedeclavero.github.io/doc-compression-skill/es/commands/).
+Consultá el [ejemplo](https://erwin-rs.github.io/doc-compression-skill/es/example/)
+y los [comandos](https://erwin-rs.github.io/doc-compression-skill/es/commands/).

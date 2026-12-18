@@ -7,7 +7,7 @@ import xml.etree.ElementTree as ET
 
 OUT = Path(__file__).resolve().parents[1] / "_site"
 BASE = "/doc-compression-skill/"
-ORIGIN = "https://fedeclavero.github.io"
+ORIGIN = "https://erwin-rs.github.io"
 sitemap_tree = ET.parse(OUT / "sitemap.xml")
 url_nodes = list(sitemap_tree.iterfind(".//{*}url"))
 urls = {node.find("{*}loc").text for node in url_nodes}

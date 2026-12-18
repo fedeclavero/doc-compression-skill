@@ -8,8 +8,8 @@ ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "site"
 OUT = ROOT / "_site"
 BASE = "/doc-compression-skill/"
-URL = "https://fedeclavero.github.io" + BASE
-REPO = "https://github.com/fedeclavero/doc-compression-skill"
+URL = "https://erwin-rs.github.io" + BASE
+REPO = "https://github.com/erwin-rs/doc-compression-skill"
 RELEASE = REPO + "/releases/latest/download/"
 ZIP = RELEASE + "DocPress-Windows-x64.zip"
 ASSETS = BASE + "assets/"
@@ -287,9 +287,9 @@ def page(path, name, title, desc, body):
         {"@type": "Person",
          "@id": URL + "#author",
          "name": "Federico Clavero",
-         "alternateName": "fedeclavero",
-         "url": "https://github.com/fedeclavero",
-         "sameAs": ["https://github.com/fedeclavero"]},
+         "alternateName": "erwin-rs",
+         "url": "https://github.com/erwin-rs",
+         "sameAs": ["https://github.com/erwin-rs"]},
         {"@type": "SoftwareApplication",
          "@id": URL + "#app",
          "name": "DocPress",

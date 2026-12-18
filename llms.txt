@@ -6,26 +6,26 @@ DocPress 6.1 ships all 28 typed commands and the editing engine in one standalon
 
 ## Documentation & Setup
 
-- [DocPress Home (English)](https://fedeclavero.github.io/doc-compression-skill/): Overview of extractive document compression, three-step workflow, example edit and FAQ.
-- [DocPress Inicio (Español)](https://fedeclavero.github.io/doc-compression-skill/es/): Descripción en español, flujo en tres pasos, ejemplo de edición y preguntas frecuentes.
-- [Install DocPress (English)](https://fedeclavero.github.io/doc-compression-skill/install/): Windows x64 portable ZIP, Linux/WSL setup and copyable agent setup prompt.
-- [Instalar DocPress (Español)](https://fedeclavero.github.io/doc-compression-skill/es/install/): Guía de instalación en Windows x64, Linux y WSL con prompt para agentes.
-- [Agent setup instructions (English Markdown)](https://fedeclavero.github.io/doc-compression-skill/get-started.md): Step-by-step terminal setup instructions for AI agents on Windows, Linux and WSL.
-- [Guía de instalación para agentes (Español Markdown)](https://fedeclavero.github.io/doc-compression-skill/get-started.es.md): Instrucciones paso a paso en español para instalar y probar DocPress con un agente.
-- [Skill and review procedure (SKILL.md)](https://fedeclavero.github.io/doc-compression-skill/SKILL.md): Canonical Agent Skill instructions for workspace preparation, exact deletions, protected spans, comprehension review and export.
-- [Portable Windows x64 release v6.1.0](https://github.com/fedeclavero/doc-compression-skill/releases/tag/v6.1.0): Official GitHub release with `DocPress-Windows-x64.zip` and `SHA256SUMS.txt`.
+- [DocPress Home (English)](https://erwin-rs.github.io/doc-compression-skill/): Overview of extractive document compression, three-step workflow, example edit and FAQ.
+- [DocPress Inicio (Español)](https://erwin-rs.github.io/doc-compression-skill/es/): Descripción en español, flujo en tres pasos, ejemplo de edición y preguntas frecuentes.
+- [Install DocPress (English)](https://erwin-rs.github.io/doc-compression-skill/install/): Windows x64 portable ZIP, Linux/WSL setup and copyable agent setup prompt.
+- [Instalar DocPress (Español)](https://erwin-rs.github.io/doc-compression-skill/es/install/): Guía de instalación en Windows x64, Linux y WSL con prompt para agentes.
+- [Agent setup instructions (English Markdown)](https://erwin-rs.github.io/doc-compression-skill/get-started.md): Step-by-step terminal setup instructions for AI agents on Windows, Linux and WSL.
+- [Guía de instalación para agentes (Español Markdown)](https://erwin-rs.github.io/doc-compression-skill/get-started.es.md): Instrucciones paso a paso en español para instalar y probar DocPress con un agente.
+- [Skill and review procedure (SKILL.md)](https://erwin-rs.github.io/doc-compression-skill/SKILL.md): Canonical Agent Skill instructions for workspace preparation, exact deletions, protected spans, comprehension review and export.
+- [Portable Windows x64 release v6.1.0](https://github.com/erwin-rs/doc-compression-skill/releases/tag/v6.1.0): Official GitHub release with `DocPress-Windows-x64.zip` and `SHA256SUMS.txt`.
 
 ## Reference & Examples
 
-- [Command reference (English)](https://fedeclavero.github.io/doc-compression-skill/commands/): Searchable reference of all 28 DocPress commands, required flags and defaults.
-- [Referencia de comandos (Español)](https://fedeclavero.github.io/doc-compression-skill/es/commands/): Referencia en español de los 28 comandos de DocPress con parámetros y valores predeterminados.
-- [Worked example (English)](https://fedeclavero.github.io/doc-compression-skill/example/): Reproducible 14-to-9-word edit with downloadable `chapter.md`, `plan.json` and `review.json`.
-- [Ejemplo paso a paso (Español)](https://fedeclavero.github.io/doc-compression-skill/es/example/): Ejemplo reproducible en español con los archivos fuente, plan de edición y revisión.
-- [Typed command manifest (docpress.json)](https://fedeclavero.github.io/doc-compression-skill/docpress.json): Machine-readable Cli-craft manifest defining all 28 commands and parameters.
-- [Combined LLM documentation (llms-full.txt)](https://fedeclavero.github.io/doc-compression-skill/llms-full.txt): Single-file bundle containing `llms.txt`, `get-started.md`, `SKILL.md` and `docpress.json`.
+- [Command reference (English)](https://erwin-rs.github.io/doc-compression-skill/commands/): Searchable reference of all 28 DocPress commands, required flags and defaults.
+- [Referencia de comandos (Español)](https://erwin-rs.github.io/doc-compression-skill/es/commands/): Referencia en español de los 28 comandos de DocPress con parámetros y valores predeterminados.
+- [Worked example (English)](https://erwin-rs.github.io/doc-compression-skill/example/): Reproducible 14-to-9-word edit with downloadable `chapter.md`, `plan.json` and `review.json`.
+- [Ejemplo paso a paso (Español)](https://erwin-rs.github.io/doc-compression-skill/es/example/): Ejemplo reproducible en español con los archivos fuente, plan de edición y revisión.
+- [Typed command manifest (docpress.json)](https://erwin-rs.github.io/doc-compression-skill/docpress.json): Machine-readable Cli-craft manifest defining all 28 commands and parameters.
+- [Combined LLM documentation (llms-full.txt)](https://erwin-rs.github.io/doc-compression-skill/llms-full.txt): Single-file bundle containing `llms.txt`, `get-started.md`, `SKILL.md` and `docpress.json`.
 
 ## Optional
 
-- [Source repository and tests](https://github.com/fedeclavero/doc-compression-skill): Rust source (`core-rs/`), Agent Skill, integration tests and site generator on GitHub.
-- [MIT License](https://github.com/fedeclavero/doc-compression-skill/blob/master/LICENSE): Full license terms (Copyright 2026 Federico Clavero).
-- [Author profile (Federico Clavero)](https://github.com/fedeclavero): Maintainer GitHub profile.
+- [Source repository and tests](https://github.com/erwin-rs/doc-compression-skill): Rust source (`core-rs/`), Agent Skill, integration tests and site generator on GitHub.
+- [MIT License](https://github.com/erwin-rs/doc-compression-skill/blob/master/LICENSE): Full license terms (Copyright 2026 Federico Clavero).
+- [Author profile (Federico Clavero)](https://github.com/erwin-rs): Maintainer GitHub profile.

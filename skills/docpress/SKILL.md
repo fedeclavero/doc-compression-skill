@@ -23,7 +23,7 @@ agent's data handling still applies.
 
 Run `docpress --version`. For versions before 6.1, tell the user that a standalone
 upgrade is available. Keep their workspaces and check for local skill edits.
-Follow the [setup guide](https://fedeclavero.github.io/doc-compression-skill/get-started.md).
+Follow the [setup guide](https://erwin-rs.github.io/doc-compression-skill/get-started.md).
 On Windows keep the tools folder next to docpress.exe and use UTF-8 for stdin.
 Linux, WSL and Windows use the same 28 native commands. No generator or
 workspace manifest is required. The previous `docpress-cli` name is an alias.

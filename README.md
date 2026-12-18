@@ -1,6 +1,6 @@
 # DocPress · Shorten documents with your AI agent
 
-[Español](README.es.md) · [Website](https://fedeclavero.github.io/doc-compression-skill/) · [Windows x64 ZIP](https://github.com/fedeclavero/doc-compression-skill/releases/download/v6.1.0/DocPress-Windows-x64.zip) · [Commands](https://fedeclavero.github.io/doc-compression-skill/commands/)
+[Español](README.es.md) · [Website](https://erwin-rs.github.io/doc-compression-skill/) · [Windows x64 ZIP](https://github.com/erwin-rs/doc-compression-skill/releases/download/v6.1.0/DocPress-Windows-x64.zip) · [Commands](https://erwin-rs.github.io/doc-compression-skill/commands/)
 
 <img src="site/assets/press.webp" align="right" width="36%" alt="A hand press turns a stack of pages into a slim book">
 
@@ -13,14 +13,14 @@ Use it to cut repetition in a textbook, paper or study guide. The goal is fewer 
 Use a chat with terminal access on your computer. Copy the whole line.
 
 ```text
-Read https://fedeclavero.github.io/doc-compression-skill/get-started.md and set up DocPress on my computer. Run the sample and reply in English.
+Read https://erwin-rs.github.io/doc-compression-skill/get-started.md and set up DocPress on my computer. Run the sample and reply in English.
 ```
 
-[Read the agent instructions](get-started.md) · [Copy a prompt in your browser’s language](https://fedeclavero.github.io/doc-compression-skill/install/)
+[Read the agent instructions](get-started.md) · [Copy a prompt in your browser’s language](https://erwin-rs.github.io/doc-compression-skill/install/)
 
 ## Try it on Windows
 
-1. [Download DocPress for Windows x64](https://github.com/fedeclavero/doc-compression-skill/releases/download/v6.1.0/DocPress-Windows-x64.zip). The [release](https://github.com/fedeclavero/doc-compression-skill/releases/tag/v6.1.0) includes a SHA-256 checksum.
+1. [Download DocPress for Windows x64](https://github.com/erwin-rs/doc-compression-skill/releases/download/v6.1.0/DocPress-Windows-x64.zip). The [release](https://github.com/erwin-rs/doc-compression-skill/releases/tag/v6.1.0) includes a SHA-256 checksum.
 2. Right-click the ZIP and select **Extract All**. Open **Start DocPress.cmd**. The demo edits a sample in a temporary folder. Keep the folder together.
 3. Tell your agent where you extracted it. Try asking “Use DocPress on chapter.pdf. Remove repetition, keep the definitions and citations, and show me the changes before exporting a new PDF.”
 
@@ -32,7 +32,7 @@ For Linux and WSL, see the [source installation guide](get-started.md#linux-and-
 
 > The catalog~~, as we have already mentioned,~~ contains 42 maps from the nineteenth century.
 
-Five words disappear. The count and the date stay. [Reproduce the edit](https://fedeclavero.github.io/doc-compression-skill/example/) using the [source](site/example/chapter.md), [edit plan](site/example/plan.json) and [review](site/example/review.json). The result applies to one sentence. Dense material may need every word.
+Five words disappear. The count and the date stay. [Reproduce the edit](https://erwin-rs.github.io/doc-compression-skill/example/) using the [source](site/example/chapter.md), [edit plan](site/example/plan.json) and [review](site/example/review.json). The result applies to one sentence. Dense material may need every word.
 
 ![Source pages, exact edits and a reviewed copy](site/assets/workflow.webp)
 
